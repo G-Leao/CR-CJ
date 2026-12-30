@@ -48,17 +48,30 @@ export async function registrarOcorrencia(
     );
   }
 
-  const ocorrencia = await db.ocorrencia.create({
-    data: {
-      cartaoId: dados.cartaoId,
-      tipo: dados.tipo,
-      descricao: dados.descricao.trim(),
-      statusOcorrencia: 'ABERTA',
-      registradaPorId,
-    },
-    include: includeOcorrencia,
-  });
-  return apresentarOcorrencia(ocorrencia);
+  try {
+    const ocorrencia = await db.ocorrencia.create({
+      data: {
+        cartaoId: dados.cartaoId,
+        tipo: dados.tipo,
+        descricao: dados.descricao.trim(),
+        statusOcorrencia: 'ABERTA',
+        registradaPorId,
+      },
+      include: includeOcorrencia,
+    });
+    return apresentarOcorrencia(ocorrencia);
+  } catch (error) {
+    // Corrida entre duas pessoas: o indice unico parcial do banco
+    // barra a segunda ocorrencia aberta igual e aqui vira o mesmo 409.
+    if ((error as { code?: string })?.code === 'P2002') {
+      throw new AppError(
+        409,
+        'OCORRENCIA_ABERTA_EXISTENTE',
+        'Este cartao ja possui uma ocorrencia aberta deste tipo. Resolva a atual antes de abrir outra igual.',
+      );
+    }
+    throw error;
+  }
 }
 
 export async function listarOcorrencias(

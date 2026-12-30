@@ -182,6 +182,7 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 - Todo cartão enviado está vinculado a um serviço ativo.
 - Status e movimentação são gravados na mesma transação.
 - `NAO_LOCALIZADO` é tipo de ocorrência, nunca status do cartão.
+- Um cartão tem no máximo um serviço ativo e uma ocorrência aberta de cada tipo, travado por índice único parcial no banco e não só pela checagem da API.
 - As APIs e validações operacionais das próximas regras entram nas fases correspondentes.
 
 ## Roteiro de teste no celular
