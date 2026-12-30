@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import CardDetail from './pages/CardDetail.jsx';
+import Cards from './pages/Cards.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Users from './pages/Users.jsx';
@@ -11,6 +13,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route index element={<Home />} />
+        <Route path="cartoes" element={<Cards />} />
+        <Route path="cartoes/:id" element={<CardDetail />} />
         <Route path="usuarios" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,16 +4,22 @@ Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Rel�
 
 ## Estado atual
 
-**Fase 1 entregue: base e autenticação.**
+**Fase 2 entregue: cartões e serviços, sobre a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
-- Perfis `ADMIN` e `USUARIO`.
-- Somente `ADMIN` cria, edita, ativa e desativa usuários.
+- Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
 - Usuário vinculado opcionalmente a uma unidade principal.
 - Unidades iniciais: Shopping, Rua 15, Avenida e Oficina.
-- Rotas protegidas no front-end e no back-end.
+- Cadastro de cartões CJ (Cartão Joia) e CR (Cartão Relógio), com número normalizado e bloqueio de duplicado dentro do mesmo tipo. O mesmo número pode existir em CJ e em CR.
+- Listagem de cartões com busca pelo número e filtro por tipo.
+- Detalhes do cartão com status, localização atual, cadastro e serviços vinculados.
+- Registro de serviço vinculado ao cartão, com descrição, observação opcional e status inicial `ABERTO`.
+- Um cartão possui no máximo um serviço ativo por vez, aberto ou em andamento.
+- Cartão entregue ou cancelado não recebe novo serviço.
+- Localização e status continuam sendo conceitos separados.
+- Rotas protegidas no front-end e no back-end, com validação dos dados no back-end.
 - Interface mobile-first.
-- Schema preparado para cartões, serviços, movimentações imutáveis e ocorrências, sem APIs dessas fases ainda.
+- Schema já preparado para movimentações imutáveis e ocorrências, sem APIs dessas fases ainda.
 
 ## Stack
 
@@ -61,7 +67,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas da Fase 1
+## Rotas das Fases 1 e 2
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -69,6 +75,11 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | POST | `/auth/login` | Público | Login |
 | GET | `/auth/me` | Autenticado | Usuário da sessão |
 | GET | `/unidades` | Autenticado | Unidades ativas |
+| POST | `/cartoes` | Autenticado | Cadastrar cartão CJ ou CR |
+| GET | `/cartoes?busca=100&tipo=CJ` | Autenticado | Listar, buscar por número e filtrar por tipo |
+| GET | `/cartoes/:id` | Autenticado | Detalhes do cartão com serviços |
+| POST | `/cartoes/:id/servicos` | Autenticado | Registrar serviço vinculado ao cartão |
+| GET | `/cartoes/:id/servicos` | Autenticado | Listar serviços do cartão |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |
@@ -86,7 +97,7 @@ cd ../frontend
 npm run build
 ```
 
-Os testes automatizados da Fase 1 cobrem login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades. Eles usam um banco fake em memória para não depender do PostgreSQL.
+Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, e a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço. Eles usam um banco fake em memória para não depender do PostgreSQL.
 
 Para validar o banco real, suba o Docker Compose, rode migration e seed e faça login com o administrador definido no seu `.env`.
 
@@ -97,8 +108,9 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 - Serviço pertence a um cartão.
 - Movimentação registra usuário, data e hora, ação, status anterior e novo, origem, destino e observação.
 - `NAO_LOCALIZADO` é tipo de ocorrência, nunca status do cartão.
-- As APIs e validações operacionais dessas regras entram nas fases correspondentes.
+- Todo serviço registrado pertence a um cartão.
+- As APIs e validações operacionais das próximas regras entram nas fases correspondentes.
 
 ## Fora desta fase
 
-Cartões, serviços, movimentações, envios em lote, confirmação de recebimento, produção, pronto, entrega, histórico, ocorrências, dashboard e relatórios. A Fase 2 só começa após aprovação.
+Movimentações, envios em lote, confirmação de recebimento, produção, pronto, entrega, histórico, ocorrências, dashboard, relatórios e cadastro comercial de clientes. A Fase 3 só começa após aprovação.
