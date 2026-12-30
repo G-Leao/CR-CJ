@@ -40,29 +40,42 @@ const STATUS: StatusCartao[] = [
   'CANCELADO',
 ];
 
+// O dia da loja e o de America/Sao_Paulo, nao o do servidor: em
+// deploy UTC, o hoje viraria as 21h de Brasilia. O Brasil nao tem
+// horario de verao desde 2019, entao o deslocamento fixo de 3h vale.
 function inicioDoDia(data: Date) {
-  const copia = new Date(data);
-  copia.setHours(0, 0, 0, 0);
-  return copia;
+  const emBrasilia = new Date(data.getTime() - 3 * 60 * 60 * 1000);
+  emBrasilia.setUTCHours(0, 0, 0, 0);
+  return new Date(emBrasilia.getTime() + 3 * 60 * 60 * 1000);
 }
 
 // Dashboard de leitura: agrega o estado atual sem gravar nada. Status e
 // localizacao seguem separados, cada um com a sua contagem.
 export async function montarDashboard(db: Database, agora = new Date()) {
-  const [cartoes, movimentacoes, ocorrencias, unidades] = await Promise.all([
-    db.cartao.findMany({ include: { localizacaoAtual: true }, take: 2000 }),
+  const hoje = inicioDoDia(agora).getTime();
+  const seteDiasAtras = hoje - 6 * 24 * 60 * 60 * 1000;
+  const includeMovimentacao = {
+    usuario: { select: { id: true, nome: true } },
+    origem: true,
+    destino: true,
+    servico: { select: { id: true, descricao: true, status: true } },
+    cartao: { select: { id: true, tipo: true, numero: true } },
+  };
+  // Sem teto silencioso: os totais contam tudo. Movimentacao entra so
+  // a da janela de 7 dias que o dashboard mostra, filtrada na consulta.
+  const [cartoes, movimentacoes, recentesBrutas, ocorrencias, unidades] = await Promise.all([
+    db.cartao.findMany({ include: { localizacaoAtual: true } }),
     db.movimentacao.findMany({
-      include: {
-        usuario: { select: { id: true, nome: true } },
-        origem: true,
-        destino: true,
-        servico: { select: { id: true, descricao: true, status: true } },
-        cartao: { select: { id: true, tipo: true, numero: true } },
-      },
+      where: { criadoEm: { gte: new Date(seteDiasAtras) } },
+      include: includeMovimentacao,
       orderBy: { criadoEm: 'desc' },
-      take: 1000,
     }),
-    db.ocorrencia.findMany({ take: 1000 }),
+    db.movimentacao.findMany({
+      include: includeMovimentacao,
+      orderBy: { criadoEm: 'desc' },
+      take: 10,
+    }),
+    db.ocorrencia.findMany({ where: { statusOcorrencia: 'ABERTA' } }),
     db.unidade.findMany({ where: { ativo: true }, orderBy: { nome: 'asc' } }),
   ]);
 
@@ -84,8 +97,6 @@ export async function montarDashboard(db: Database, agora = new Date()) {
   }));
   const semLocalizacao = cartoes.filter((cartao) => !cartao.localizacaoAtualId).length;
 
-  const hoje = inicioDoDia(agora).getTime();
-  const seteDiasAtras = hoje - 6 * 24 * 60 * 60 * 1000;
   const movimentacoesHoje = movimentacoes.filter(
     (movimentacao) => new Date(movimentacao.criadoEm).getTime() >= hoje,
   ).length;
@@ -100,7 +111,7 @@ export async function montarDashboard(db: Database, agora = new Date()) {
     (ocorrencia) => ocorrencia.tipo === 'NAO_LOCALIZADO',
   ).length;
 
-  const recentes = movimentacoes.slice(0, 10).map((movimentacao) => ({
+  const recentes = recentesBrutas.map((movimentacao) => ({
     ...apresentarMovimentacao(movimentacao),
     cartao: movimentacao.cartao
       ? { id: movimentacao.cartao.id, tipo: movimentacao.cartao.tipo, numero: movimentacao.cartao.numero }

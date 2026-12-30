@@ -21,6 +21,7 @@ type Database = {
   };
   movimentacao: {
     findMany: (args: unknown) => Promise<MovimentacaoComCartao[]>;
+    count: (args: unknown) => Promise<number>;
   };
 };
 
@@ -75,32 +76,35 @@ export async function listarHistorico(db: Database, filtros: FiltrosHistorico) {
       ...(filtros.ate ? { lte: filtros.ate } : {}),
     };
   }
-
-  const movimentacoes = await db.movimentacao.findMany({
-    where,
-    include: includeHistorico,
-    orderBy: { criadoEm: 'desc' },
-    take: 1000,
-  });
-
-  const busca = filtros.busca?.trim().toUpperCase();
-  const filtradas = movimentacoes.filter((movimentacao) => {
-    if (filtros.tipo && movimentacao.cartao?.tipo !== filtros.tipo) return false;
-    if (busca && !movimentacao.cartao?.numero.toUpperCase().includes(busca)) return false;
-    return true;
-  });
+  // Busca e tipo filtram na consulta, antes de paginar: filtrar depois
+  // de um corte fazia registro antigo sumir do historico sem aviso.
+  const busca = filtros.busca?.trim();
+  if (filtros.tipo || busca) {
+    where.cartao = {
+      ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
+      ...(busca ? { numero: { contains: busca, mode: 'insensitive' } } : {}),
+    };
+  }
 
   const limite = Math.min(Math.max(filtros.limite || 50, 1), 200);
   const pagina = Math.max(filtros.pagina || 1, 1);
-  const inicio = (pagina - 1) * limite;
-  const itens = filtradas.slice(inicio, inicio + limite).map(apresentarItem);
+  const [total, movimentacoes] = await Promise.all([
+    db.movimentacao.count({ where }),
+    db.movimentacao.findMany({
+      where,
+      include: includeHistorico,
+      orderBy: { criadoEm: 'desc' },
+      skip: (pagina - 1) * limite,
+      take: limite,
+    }),
+  ]);
 
   return {
-    itens,
-    total: filtradas.length,
+    itens: movimentacoes.map(apresentarItem),
+    total,
     pagina,
     limite,
-    totalPaginas: Math.max(Math.ceil(filtradas.length / limite), 1),
+    totalPaginas: Math.max(Math.ceil(total / limite), 1),
   };
 }
 
@@ -115,7 +119,6 @@ export async function historicoDoCartao(db: Database, cartaoId: string) {
       where: { cartaoId },
       include: includeHistorico,
       orderBy: { criadoEm: 'desc' },
-      take: 500,
     }),
     db.servico.findMany({
       where: { cartaoId },

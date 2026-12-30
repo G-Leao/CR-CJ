@@ -23,7 +23,7 @@ export function autenticar(db: AuthDatabase, jwtSecret: string) {
       const cabecalho = req.headers.authorization;
       if (!cabecalho?.startsWith('Bearer ')) throw naoAutorizado();
       const token = cabecalho.slice('Bearer '.length).trim();
-      const payload = jwt.verify(token, jwtSecret) as { sub?: string };
+      const payload = jwt.verify(token, jwtSecret) as { sub?: string; tv?: number };
       if (!payload.sub) throw naoAutorizado();
 
       const usuario = await db.usuario.findUnique({
@@ -31,6 +31,8 @@ export function autenticar(db: AuthDatabase, jwtSecret: string) {
         include: { unidade: true },
       });
       if (!usuario || !usuario.ativo) throw naoAutorizado();
+      // Trocar a senha sobe a versao do token e derruba sessoes antigas.
+      if ((payload.tv ?? 0) !== (usuario.tokenVersao ?? 0)) throw naoAutorizado();
       req.usuario = usuario;
       next();
     } catch (error) {

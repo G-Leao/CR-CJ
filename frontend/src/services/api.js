@@ -18,6 +18,12 @@ export async function api(path, options = {}) {
     },
   });
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && token) {
+    // Sessao expirada ou derrubada: limpo o token e volto ao login
+    // em vez de deixar a tela mostrando erro generico.
+    tokenStorage.clear();
+    if (!window.location.pathname.startsWith('/login')) window.location.assign('/login');
+  }
   if (!response.ok) {
     const error = new Error(data?.erro?.mensagem || 'Nao foi possivel concluir a operacao.');
     error.status = response.status;

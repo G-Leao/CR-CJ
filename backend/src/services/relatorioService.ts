@@ -43,22 +43,28 @@ const includeMovimentacao = {
 
 export type Periodo = { de?: Date; ate?: Date };
 
-function dentroDoPeriodo(data: Date, periodo: Periodo) {
-  const tempo = new Date(data).getTime();
-  if (periodo.de && tempo < periodo.de.getTime()) return false;
-  if (periodo.ate && tempo > periodo.ate.getTime()) return false;
-  return true;
+function wherePeriodo(periodo: Periodo) {
+  if (!periodo.de && !periodo.ate) return {};
+  return {
+    criadoEm: {
+      ...(periodo.de ? { gte: periodo.de } : {}),
+      ...(periodo.ate ? { lte: periodo.ate } : {}),
+    },
+  };
 }
 
+// O periodo filtra na consulta e nao existe teto de linhas: cortar as
+// mais antigas antes de filtrar fazia o relatorio do mes sumir com o
+// tempo, sem nenhum aviso.
 async function movimentacoesDoPeriodo(db: Database, periodo: Periodo) {
   const movimentacoes = await db.movimentacao.findMany({
+    where: wherePeriodo(periodo),
     include: includeMovimentacao,
     orderBy: { criadoEm: 'asc' },
-    take: 5000,
   });
-  return movimentacoes
-    .filter((movimentacao) => dentroDoPeriodo(movimentacao.criadoEm, periodo))
-    .sort((a, b) => new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime());
+  return movimentacoes.sort(
+    (a, b) => new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime(),
+  );
 }
 
 function linhaMovimentacao(movimentacao: MovimentacaoRelatorio) {
@@ -85,7 +91,6 @@ export async function relatorioCartoes(db: Database) {
   const cartoes = await db.cartao.findMany({
     include: { localizacaoAtual: true },
     orderBy: [{ tipo: 'asc' }, { numero: 'asc' }],
-    take: 2000,
   });
   return cartoes.map((cartao) => ({
     cartao: `${cartao.tipo} ${cartao.numero}`,
@@ -100,16 +105,16 @@ export async function relatorioCartoes(db: Database) {
 
 export async function relatorioOcorrencias(db: Database, periodo: Periodo) {
   const ocorrencias = await db.ocorrencia.findMany({
+    where: wherePeriodo(periodo),
     include: {
       cartao: { select: { id: true, tipo: true, numero: true } },
       registradaPor: { select: { id: true, nome: true } },
       resolvidaPor: { select: { id: true, nome: true } },
     },
     orderBy: { criadoEm: 'asc' },
-    take: 2000,
   });
   return ocorrencias
-    .filter((ocorrencia) => dentroDoPeriodo(ocorrencia.criadoEm, periodo))
+    .sort((a, b) => new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime())
     .map((ocorrencia) => ({
       dataHora: new Date(ocorrencia.criadoEm).toISOString(),
       cartao: ocorrencia.cartao ? `${ocorrencia.cartao.tipo} ${ocorrencia.cartao.numero}` : '',
@@ -187,7 +192,10 @@ export async function resumoRelatorio(db: Database, periodo: Periodo) {
 }
 
 function escaparCsv(valor: unknown) {
-  const texto = String(valor ?? '');
+  let texto = String(valor ?? '');
+  // Celula comecando com =, +, - ou @ vira formula na planilha. O
+  // apostrofo inicial mantem o texto como texto.
+  if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
   return /[";\n\r]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
 }
 

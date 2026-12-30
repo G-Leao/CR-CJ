@@ -53,7 +53,6 @@ const includeCartao = {
       servico: { select: { id: true, descricao: true, status: true } },
     },
     orderBy: { criadoEm: 'desc' },
-    take: 50,
   },
 };
 
@@ -78,7 +77,6 @@ export async function listarMovimentacoes(db: Database, cartaoId: string) {
     where: { cartaoId },
     include: includeMovimentacao,
     orderBy: { criadoEm: 'desc' },
-    take: 200,
   });
   // Somente leitura: movimentacao nao tem edicao nem exclusao na API.
   return movimentacoes.map(apresentarMovimentacao);
@@ -181,15 +179,23 @@ export async function registrarMovimentacaoNaTransacao(
       // Ela so muda quando o recebimento e registrado.
       novaLocalizacaoId = origemId;
     } else if (statusNovo === 'RECEBIDO') {
-      let recebimentoId = destinoId;
-      if (!recebimentoId) {
-        const ultimoEnvio = await tx.movimentacao.findFirst({
-          where: { cartaoId, statusNovo: 'EM_TRANSITO' },
-          include: includeMovimentacao,
-          orderBy: { criadoEm: 'desc' },
-        });
-        recebimentoId = ultimoEnvio?.destinoId || null;
+      // A regra do recebimento vale no nucleo, nao so na rota de
+      // confirmacao: chegar em unidade diferente do destino do envio
+      // e divergencia, nunca recebimento confirmado por cima.
+      const ultimoEnvio = await tx.movimentacao.findFirst({
+        where: { cartaoId, statusNovo: 'EM_TRANSITO' },
+        include: includeMovimentacao,
+        orderBy: { criadoEm: 'desc' },
+      });
+      const destinoEsperadoId = ultimoEnvio?.destinoId || null;
+      if (destinoId && destinoEsperadoId && destinoId !== destinoEsperadoId) {
+        throw new AppError(
+          409,
+          'RECEBIMENTO_DIVERGENTE',
+          'O cartao chegou em unidade diferente do destino do envio. Registre uma ocorrencia de divergencia em vez de confirmar o recebimento.',
+        );
       }
+      let recebimentoId = destinoId || destinoEsperadoId;
       if (!recebimentoId) {
         throw new AppError(
           409,

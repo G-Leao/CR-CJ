@@ -40,7 +40,6 @@ const includeCartao = {
       servico: { select: { id: true, descricao: true, status: true } },
     },
     orderBy: { criadoEm: 'desc' },
-    take: 50,
   },
 };
 
@@ -59,6 +58,19 @@ async function validarUnidade(db: Database, unidadeId?: string | null) {
     throw new AppError(400, 'UNIDADE_INVALIDA', 'Unidade nao encontrada ou inativa.');
   }
 }
+
+// Listagem enxuta: sem historico de movimentacoes nem servicos
+// encerrados, que pesavam na rede da loja e no celular.
+const includeCartaoResumo = {
+  localizacaoAtual: true,
+  criadoPor: { select: { id: true, nome: true } },
+  servicos: {
+    where: { status: { in: ['ABERTO', 'EM_ANDAMENTO'] } },
+    include: { criadoPor: { select: { id: true, nome: true } } },
+    orderBy: { criadoEm: 'desc' },
+  },
+  _count: { select: { servicos: true } },
+};
 
 export async function listarCartoes(
   db: Database,
@@ -79,9 +91,8 @@ export async function listarCartoes(
         ? { numero: { contains: normalizarNumero(busca), mode: 'insensitive' } }
         : {}),
     },
-    include: includeCartao,
+    include: includeCartaoResumo,
     orderBy: [{ atualizadoEm: 'desc' }, { numero: 'asc' }],
-    take: 200,
   });
   return cartoes.map((cartao) => apresentarCartao(cartao));
 }
@@ -165,15 +176,28 @@ export async function criarServico(
     );
   }
 
-  const servico = await db.servico.create({
-    data: {
-      cartaoId,
-      descricao: dados.descricao.trim(),
-      observacao: dados.observacao?.trim() || null,
-      status: 'ABERTO',
-      criadoPorId,
-    },
-    include: includeServico,
-  });
-  return apresentarServico(servico);
+  try {
+    const servico = await db.servico.create({
+      data: {
+        cartaoId,
+        descricao: dados.descricao.trim(),
+        observacao: dados.observacao?.trim() || null,
+        status: 'ABERTO',
+        criadoPorId,
+      },
+      include: includeServico,
+    });
+    return apresentarServico(servico);
+  } catch (error) {
+    // Corrida entre duas pessoas: o indice unico parcial do banco
+    // barra o segundo servico ativo e aqui vira o mesmo 409 da regra.
+    if ((error as { code?: string })?.code === 'P2002') {
+      throw new AppError(
+        409,
+        'SERVICO_ATIVO_EXISTENTE',
+        'Este cartao ja possui um servico aberto ou em andamento.',
+      );
+    }
+    throw error;
+  }
 }

@@ -182,6 +182,7 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 - Todo cartão enviado está vinculado a um serviço ativo.
 - Status e movimentação são gravados na mesma transação.
 - `NAO_LOCALIZADO` é tipo de ocorrência, nunca status do cartão.
+- Um cartão tem no máximo um serviço ativo e uma ocorrência aberta de cada tipo, travado por índice único parcial no banco e não só pela checagem da API.
 - As APIs e validações operacionais das próximas regras entram nas fases correspondentes.
 
 ## Roteiro de teste no celular
@@ -192,6 +193,19 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 4. Registre uma ocorrência de não localizado e confira que o status do cartão não muda. Resolva a ocorrência.
 5. Abra Dashboard, Histórico e Relatórios, filtre por período e baixe um CSV.
 6. Vire o aparelho de lado e volte: nenhuma tela deve rolar para os lados nem cortar botão ou texto.
+
+## Uso real na loja
+
+Checklist antes de colocar a equipe para usar:
+
+1. Banco PostgreSQL real com backup automatico diario e teste de restauracao. Sem backup, nao ha uso real.
+2. Variaveis de producao fora do repositorio: `DATABASE_URL`, `JWT_SECRET` com pelo menos 32 caracteres aleatorios, `CORS_ORIGIN` com o dominio do front-end e `VITE_API_URL` no build do front-end apontando para a API. Sem `VITE_API_URL`, o front chama `/api` no proprio dominio e so funciona com rewrite configurado no deploy.
+3. Rodar as migrations com `npm run prisma:deploy` e o seed uma vez, com `ADMIN_SENHA` propria de pelo menos 10 caracteres. O seed recusa senha de exemplo.
+4. Conferir `GET /health`: ele responde 503 quando o banco nao responde.
+5. Criar um usuario por pessoa, cada um na sua unidade, e manter pelo menos dois administradores ativos.
+6. Rodar o roteiro de teste no celular abaixo com cartoes de teste antes de liberar para a operacao.
+
+Trocar a senha de um usuario derruba as sessoes antigas dele. O dashboard conta o dia no fuso de America/Sao_Paulo.
 
 ## Fora do escopo
 

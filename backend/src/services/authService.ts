@@ -18,8 +18,11 @@ export async function login(
   const email = dados.email.trim().toLowerCase();
   const usuario = await db.usuario.findUnique({ where: { email }, include: { unidade: true } });
 
-  // Mesma resposta para e-mail inexistente e senha errada.
-  if (!usuario || !(await bcrypt.compare(dados.senha, usuario.senhaHash))) {
+  // Mesma resposta e mesmo custo para e-mail inexistente e senha
+  // errada: sem isso, o tempo de resposta revela quais e-mails existem.
+  const hashFicticio = '$2b$12$6M24pdfRShADTUfMOrxQpe3m2ZsWy2vEn62DfPyvwQkQgmyeyTVse';
+  const senhaConfere = await bcrypt.compare(dados.senha, usuario?.senhaHash || hashFicticio);
+  if (!usuario || !senhaConfere) {
     throw new AppError(401, 'CREDENCIAIS_INVALIDAS', 'E-mail ou senha invalidos.');
   }
   if (!usuario.ativo) {
@@ -27,7 +30,7 @@ export async function login(
   }
 
   const token = jwt.sign(
-    { perfil: usuario.perfil },
+    { perfil: usuario.perfil, tv: usuario.tokenVersao ?? 0 },
     jwtSecret,
     { subject: usuario.id, expiresIn: jwtExpiresIn as SignOptions['expiresIn'] },
   );

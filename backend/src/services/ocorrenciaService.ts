@@ -48,17 +48,30 @@ export async function registrarOcorrencia(
     );
   }
 
-  const ocorrencia = await db.ocorrencia.create({
-    data: {
-      cartaoId: dados.cartaoId,
-      tipo: dados.tipo,
-      descricao: dados.descricao.trim(),
-      statusOcorrencia: 'ABERTA',
-      registradaPorId,
-    },
-    include: includeOcorrencia,
-  });
-  return apresentarOcorrencia(ocorrencia);
+  try {
+    const ocorrencia = await db.ocorrencia.create({
+      data: {
+        cartaoId: dados.cartaoId,
+        tipo: dados.tipo,
+        descricao: dados.descricao.trim(),
+        statusOcorrencia: 'ABERTA',
+        registradaPorId,
+      },
+      include: includeOcorrencia,
+    });
+    return apresentarOcorrencia(ocorrencia);
+  } catch (error) {
+    // Corrida entre duas pessoas: o indice unico parcial do banco
+    // barra a segunda ocorrencia aberta igual e aqui vira o mesmo 409.
+    if ((error as { code?: string })?.code === 'P2002') {
+      throw new AppError(
+        409,
+        'OCORRENCIA_ABERTA_EXISTENTE',
+        'Este cartao ja possui uma ocorrencia aberta deste tipo. Resolva a atual antes de abrir outra igual.',
+      );
+    }
+    throw error;
+  }
 }
 
 export async function listarOcorrencias(
@@ -71,24 +84,26 @@ export async function listarOcorrencias(
     busca?: string;
   },
 ) {
+  const busca = filtros.busca?.trim();
   const ocorrencias = await db.ocorrencia.findMany({
     where: {
       ...(filtros.status ? { statusOcorrencia: filtros.status } : {}),
       ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
       ...(filtros.cartaoId ? { cartaoId: filtros.cartaoId } : {}),
+      // Tipo e busca do cartao filtram na consulta, sem corte antes.
+      ...(filtros.tipoCartao || busca
+        ? {
+            cartao: {
+              ...(filtros.tipoCartao ? { tipo: filtros.tipoCartao } : {}),
+              ...(busca ? { numero: { contains: busca, mode: 'insensitive' } } : {}),
+            },
+          }
+        : {}),
     },
     include: includeOcorrencia,
     orderBy: { criadoEm: 'desc' },
-    take: 500,
   });
-  const busca = filtros.busca?.trim().toUpperCase();
-  return ocorrencias
-    .filter((ocorrencia) => {
-      if (filtros.tipoCartao && ocorrencia.cartao?.tipo !== filtros.tipoCartao) return false;
-      if (busca && !ocorrencia.cartao?.numero.toUpperCase().includes(busca)) return false;
-      return true;
-    })
-    .map(apresentarOcorrencia);
+  return ocorrencias.map(apresentarOcorrencia);
 }
 
 export async function resolverOcorrencia(db: Database, id: string, resolvidaPorId: string) {

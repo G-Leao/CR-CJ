@@ -12,8 +12,9 @@ import { criarRecebimentoController } from '../controllers/recebimentoController
 import { criarUnidadeController } from '../controllers/unidadeController.js';
 import { criarUsuarioController } from '../controllers/usuarioController.js';
 import { autenticar, exigirPerfil } from '../middlewares/auth.js';
+import { criarLimiteLogin } from '../middlewares/limiteLogin.js';
 
-export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
+export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string, loginLimite?: { maxFalhas?: number; janelaMs?: number }) {
   const router = Router();
   const auth = criarAuthController(db, jwtSecret, jwtExpiresIn);
   const usuarios = criarUsuarioController(db);
@@ -30,8 +31,18 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
-  router.get('/health', (_req, res) => res.json({ status: 'ok' }));
-  router.post('/auth/login', auth.login);
+  router.get('/health', async (_req, res) => {
+    // Health de verdade: sem banco, a API nao opera, entao nao
+    // respondo ok. Sem $queryRaw (testes) considero o banco presente.
+    try {
+      const banco = db as unknown as { $queryRaw?: (strings: TemplateStringsArray) => Promise<unknown> };
+      if (banco.$queryRaw) await banco.$queryRaw`SELECT 1`;
+      res.json({ status: 'ok', banco: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'erro', banco: 'indisponivel' });
+    }
+  });
+  router.post('/auth/login', criarLimiteLogin(loginLimite), auth.login);
   router.get('/auth/me', protegido, auth.me);
   router.get('/unidades', protegido, unidades.listar);
 
