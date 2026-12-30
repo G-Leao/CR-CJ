@@ -1,4 +1,4 @@
-import { CreditCard, Home, LogOut, MapPin, Users } from 'lucide-react';
+import { CreditCard, Home, LayoutGrid, LogOut, MapPin, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
 
@@ -37,9 +37,10 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-lg gap-2 rounded-3xl border border-white/10 bg-[#0d1729]/94 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:w-[26rem]" aria-label="Navegação principal">
+      <nav className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-xl gap-2 rounded-3xl border border-white/10 bg-[#0d1729]/94 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:w-[26rem]" aria-label="Navegação principal">
         <NavLink to="/" end className={classeLink}><Home size={20} aria-hidden="true" /> Início</NavLink>
         <NavLink to="/cartoes" className={classeLink}><CreditCard size={20} aria-hidden="true" /> Cartões</NavLink>
+        <NavLink to="/operacao" className={classeLink}><LayoutGrid size={20} aria-hidden="true" /> Operação</NavLink>
         {usuario.perfil === 'ADMIN' && (
           <NavLink to="/usuarios" className={classeLink}><Users size={20} aria-hidden="true" /> Usuários</NavLink>
         )}

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { criarAuthController } from '../controllers/authController.js';
 import { criarCartaoController } from '../controllers/cartaoController.js';
+import { criarEnvioController } from '../controllers/envioController.js';
 import { criarMovimentacaoController } from '../controllers/movimentacaoController.js';
 import { criarUnidadeController } from '../controllers/unidadeController.js';
 import { criarUsuarioController } from '../controllers/usuarioController.js';
@@ -13,6 +14,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const unidades = criarUnidadeController(db);
   const cartoes = criarCartaoController(db);
   const movimentacoes = criarMovimentacaoController(db);
+  const envios = criarEnvioController(db);
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
@@ -29,6 +31,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   // Movimentacao e imutavel: so existe registrar e listar, sem editar nem apagar.
   router.post('/cartoes/:id/movimentacoes', protegido, movimentacoes.registrar);
   router.get('/cartoes/:id/movimentacoes', protegido, movimentacoes.listar);
+  router.post('/envios/lote', protegido, envios.lote);
 
   router.post('/usuarios', ...somenteAdmin, usuarios.criar);
   router.get('/usuarios', ...somenteAdmin, usuarios.listar);

@@ -14,7 +14,7 @@ import {
 // $transaction. Mudanca de status, mudanca de localizacao, conclusao do
 // servico na entrega e o registro da movimentacao acontecem juntos:
 // se qualquer passo falhar, nada fica gravado pela metade.
-type Tx = {
+export type Tx = {
   cartao: {
     findUnique: (args: unknown) => Promise<CartaoCompleto | null>;
     updateMany: (args: unknown) => Promise<{ count: number }>;
@@ -83,10 +83,18 @@ export async function listarMovimentacoes(db: Database, cartaoId: string) {
   return movimentacoes.map(apresentarMovimentacao);
 }
 
-export async function registrarMovimentacao(
-  db: Database,
+export type DadosMovimentacao = {
+  statusNovo: StatusCartao;
+  destinoId?: string | null;
+  observacao?: string | null;
+};
+
+// Nucleo reutilizavel dentro de uma transacao ja aberta, para o envio
+// em lote gravar todos os cartoes ou nenhum.
+export async function registrarMovimentacaoNaTransacao(
+  tx: Tx,
   cartaoId: string,
-  dados: { statusNovo: StatusCartao; destinoId?: string | null; observacao?: string | null },
+  dados: DadosMovimentacao,
   usuarioId: string,
 ) {
   const executar = async (tx: Tx) => {
@@ -244,8 +252,19 @@ export async function registrarMovimentacao(
     };
   };
 
+  return executar(tx);
+}
+
+export async function registrarMovimentacao(
+  db: Database,
+  cartaoId: string,
+  dados: DadosMovimentacao,
+  usuarioId: string,
+) {
   if (db.$transaction) {
-    return db.$transaction(executar);
+    return db.$transaction((tx) =>
+      registrarMovimentacaoNaTransacao(tx, cartaoId, dados, usuarioId),
+    );
   }
-  return executar(db);
+  return registrarMovimentacaoNaTransacao(db, cartaoId, dados, usuarioId);
 }
