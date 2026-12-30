@@ -17,6 +17,7 @@ import {
 export type Tx = {
   cartao: {
     findUnique: (args: unknown) => Promise<CartaoCompleto | null>;
+    findMany: (args: unknown) => Promise<CartaoCompleto[]>;
     updateMany: (args: unknown) => Promise<{ count: number }>;
   };
   servico: {

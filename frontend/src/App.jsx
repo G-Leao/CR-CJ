@@ -6,6 +6,7 @@ import Cards from './pages/Cards.jsx';
 import Envios from './pages/Envios.jsx';
 import Home from './pages/Home.jsx';
 import Operacao from './pages/Operacao.jsx';
+import Recebimentos from './pages/Recebimentos.jsx';
 import Login from './pages/Login.jsx';
 import Users from './pages/Users.jsx';
 
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="cartoes/:id" element={<CardDetail />} />
         <Route path="operacao" element={<Operacao />} />
         <Route path="envios" element={<Envios />} />
+        <Route path="recebimentos" element={<Recebimentos />} />
         <Route path="usuarios" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

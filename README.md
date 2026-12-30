@@ -4,7 +4,7 @@ Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Rel�
 
 ## Estado atual
 
-**Fase 4 entregue: envios em lote, sobre movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
+**Fase 5 entregue: confirmação de recebimento, sobre envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -33,6 +33,10 @@ Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Rel�
 - Cartão repetido no mesmo lote é bloqueado.
 - Listagem de cartões também filtra por status.
 - Hub de operação no front-end, para a navegação inferior continuar enxuta.
+- Fila de recebimentos pendentes com os cartões em trânsito, origem, destino esperado, data do envio e quem enviou, com filtro por destino.
+- Confirmação de recebimento muda o status para recebido e a localização para o destino do envio, na mesma transação do registro imutável.
+- Cartão que não está em trânsito não pode ter recebimento confirmado.
+- Chegada em unidade diferente do destino do envio é divergência: o recebimento não é confirmado por cima e o status e a localização conhecida ficam como estão.
 - Schema já preparado para ocorrências, sem API dessa fase ainda.
 
 ## Stack
@@ -81,7 +85,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 a 4
+## Rotas das Fases 1 a 5
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -97,6 +101,8 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | POST | `/cartoes/:id/movimentacoes` | Autenticado | Registrar movimentação com transição validada |
 | GET | `/cartoes/:id/movimentacoes` | Autenticado | Listar movimentações do cartão |
 | POST | `/envios/lote` | Autenticado | Enviar em lote cartões aguardando envio para o mesmo destino |
+| GET | `/recebimentos/pendentes` | Autenticado | Fila de cartões em trânsito com destino esperado |
+| POST | `/cartoes/:id/recebimento` | Autenticado | Confirmar recebimento no destino do envio |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |
@@ -114,7 +120,7 @@ cd ../frontend
 npm run build
 ```
 
-Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço, e a Fase 3, com proteção das movimentações, ausência de edição e exclusão, transição inválida bloqueada, envio sem serviço ativo bloqueado, envio com registro completo de usuário, ação, status, origem, destino, serviço e observação, localização mantida na origem até o recebimento, produção, pronto e entrega concluindo o serviço, mudança só de localização e desfazimento completo quando a gravação da movimentação falha dentro da transação, e a Fase 4, com login obrigatório, lote válido enviado para o mesmo destino com localização mantida na origem, lote inteiro desfeito quando um cartão não pode ser enviado, cartão repetido bloqueado, destino igual à origem e destino inválido bloqueados, cartão sem serviço ativo fora do lote e filtro da listagem por status. Eles usam um banco fake em memória para não depender do PostgreSQL.
+Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço, e a Fase 3, com proteção das movimentações, ausência de edição e exclusão, transição inválida bloqueada, envio sem serviço ativo bloqueado, envio com registro completo de usuário, ação, status, origem, destino, serviço e observação, localização mantida na origem até o recebimento, produção, pronto e entrega concluindo o serviço, mudança só de localização e desfazimento completo quando a gravação da movimentação falha dentro da transação, e a Fase 4, com login obrigatório, lote válido enviado para o mesmo destino com localização mantida na origem, lote inteiro desfeito quando um cartão não pode ser enviado, cartão repetido bloqueado, destino igual à origem e destino inválido bloqueados, cartão sem serviço ativo fora do lote e filtro da listagem por status, e a Fase 5, com login obrigatório, fila de pendentes com destino esperado e filtro por destino, confirmação mudando status e localização para o destino, bloqueio de cartão fora de trânsito e chegada em unidade diferente tratada como divergência sem confirmar. Eles usam um banco fake em memória para não depender do PostgreSQL.
 
 Para validar o banco real, suba o Docker Compose, rode migration e seed e faça login com o administrador definido no seu `.env`.
 
@@ -132,4 +138,4 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 
 ## Fora desta fase
 
-Tela dedicada de confirmação de recebimento, fluxo dedicado de produção, pronto e entrega, histórico completo, ocorrências, dashboard, relatórios e cadastro comercial de clientes.
+Fluxo dedicado de produção, pronto e entrega, histórico completo, ocorrências, dashboard, relatórios e cadastro comercial de clientes.

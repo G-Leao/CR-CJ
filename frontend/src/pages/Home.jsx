@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 4 · Envios em lote</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 5 · Recebimentos</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Olá, {usuario.nome.split(' ')[0]}</h1>
         <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">Sua sessão está ativa. Cadastre cartões CJ e CR, registre o serviço vinculado e movimente cada cartão entre as unidades com registro completo.</p>
       </section>
