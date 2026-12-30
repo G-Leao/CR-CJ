@@ -12,8 +12,9 @@ import { criarRecebimentoController } from '../controllers/recebimentoController
 import { criarUnidadeController } from '../controllers/unidadeController.js';
 import { criarUsuarioController } from '../controllers/usuarioController.js';
 import { autenticar, exigirPerfil } from '../middlewares/auth.js';
+import { criarLimiteLogin } from '../middlewares/limiteLogin.js';
 
-export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
+export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string, loginLimite?: { maxFalhas?: number; janelaMs?: number }) {
   const router = Router();
   const auth = criarAuthController(db, jwtSecret, jwtExpiresIn);
   const usuarios = criarUsuarioController(db);
@@ -31,7 +32,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
   router.get('/health', (_req, res) => res.json({ status: 'ok' }));
-  router.post('/auth/login', auth.login);
+  router.post('/auth/login', criarLimiteLogin(loginLimite), auth.login);
   router.get('/auth/me', protegido, auth.me);
   router.get('/unidades', protegido, unidades.listar);
 
