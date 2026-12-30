@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import CardDetail from './pages/CardDetail.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 import Cards from './pages/Cards.jsx';
 import Envios from './pages/Envios.jsx';
 import Historico from './pages/Historico.jsx';
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="producao" element={<Producao />} />
         <Route path="historico" element={<Historico />} />
         <Route path="ocorrencias" element={<Ocorrencias />} />
+        <Route path="dashboard" element={<Dashboard />} />
         <Route path="usuarios" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

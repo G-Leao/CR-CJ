@@ -20,7 +20,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 
 ## Estado atual
 
-**Fase 8 entregue: ocorrências, sobre histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
+**Fase 9 entregue: dashboard, sobre ocorrências da Fase 8, histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -63,6 +63,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 - Ocorrências de cartão não localizado, danificado, divergência ou outra, com registro, listagem filtrada e resolução com quem resolveu e quando.
 - Não localizado é ocorrência e nunca substitui o status: registrar ocorrência não muda status nem localização conhecida do cartão.
 - Um cartão não abre duas ocorrências iguais ao mesmo tempo, e ocorrência resolvida não resolve de novo.
+- Dashboard com totais da operação, cartões por status, por tipo e por unidade, ocorrências abertas, não localizados, movimentações de hoje e dos últimos 7 dias e movimentações recentes.
 
 <p align="center">
   <img src="assets/readme-divisor.svg" alt="" width="100%" />
@@ -118,7 +119,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 a 8
+## Rotas das Fases 1 a 9
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -143,6 +144,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | POST | `/ocorrencias` | Autenticado | Registrar ocorrência sem mudar o cartão |
 | GET | `/ocorrencias` | Autenticado | Listar ocorrências com filtros |
 | POST | `/ocorrencias/:id/resolver` | Autenticado | Resolver ocorrência aberta |
+| GET | `/dashboard` | Autenticado | Números agregados da operação |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |
