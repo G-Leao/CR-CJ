@@ -3,6 +3,8 @@ import { criarAuthController } from '../controllers/authController.js';
 import { criarCartaoController } from '../controllers/cartaoController.js';
 import { criarEnvioController } from '../controllers/envioController.js';
 import { criarMovimentacaoController } from '../controllers/movimentacaoController.js';
+import { criarProducaoController } from '../controllers/producaoController.js';
+import { criarRecebimentoController } from '../controllers/recebimentoController.js';
 import { criarUnidadeController } from '../controllers/unidadeController.js';
 import { criarUsuarioController } from '../controllers/usuarioController.js';
 import { autenticar, exigirPerfil } from '../middlewares/auth.js';
@@ -15,6 +17,8 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const cartoes = criarCartaoController(db);
   const movimentacoes = criarMovimentacaoController(db);
   const envios = criarEnvioController(db);
+  const recebimentos = criarRecebimentoController(db);
+  const producao = criarProducaoController(db);
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
@@ -32,6 +36,10 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   router.post('/cartoes/:id/movimentacoes', protegido, movimentacoes.registrar);
   router.get('/cartoes/:id/movimentacoes', protegido, movimentacoes.listar);
   router.post('/envios/lote', protegido, envios.lote);
+  router.get('/recebimentos/pendentes', protegido, recebimentos.pendentes);
+  router.post('/cartoes/:id/recebimento', protegido, recebimentos.confirmar);
+  router.get('/producao/filas', protegido, producao.filas);
+  router.post('/cartoes/:id/producao', protegido, producao.avancar);
 
   router.post('/usuarios', ...somenteAdmin, usuarios.criar);
   router.get('/usuarios', ...somenteAdmin, usuarios.listar);
