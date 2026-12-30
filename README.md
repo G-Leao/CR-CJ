@@ -20,7 +20,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 
 ## Estado atual
 
-**Fase 7 entregue: histórico completo, sobre produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
+**Fase 8 entregue: ocorrências, sobre histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -60,7 +60,9 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 - Histórico geral das movimentações com filtros por número, tipo, ação, status, unidade de origem ou destino, usuário e período, com paginação.
 - Linha do tempo de cada cartão juntando movimentações e serviços em ordem cronológica.
 - Histórico é somente leitura: nenhum registro é editado ou apagado.
-- Schema já preparado para ocorrências, sem API dessa fase ainda.
+- Ocorrências de cartão não localizado, danificado, divergência ou outra, com registro, listagem filtrada e resolução com quem resolveu e quando.
+- Não localizado é ocorrência e nunca substitui o status: registrar ocorrência não muda status nem localização conhecida do cartão.
+- Um cartão não abre duas ocorrências iguais ao mesmo tempo, e ocorrência resolvida não resolve de novo.
 
 <p align="center">
   <img src="assets/readme-divisor.svg" alt="" width="100%" />
@@ -116,7 +118,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 a 7
+## Rotas das Fases 1 a 8
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -138,6 +140,9 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | POST | `/cartoes/:id/producao` | Autenticado | Iniciar produção, marcar pronto ou entregar |
 | GET | `/historico` | Autenticado | Histórico geral com filtros e paginação |
 | GET | `/cartoes/:id/historico` | Autenticado | Linha do tempo do cartão |
+| POST | `/ocorrencias` | Autenticado | Registrar ocorrência sem mudar o cartão |
+| GET | `/ocorrencias` | Autenticado | Listar ocorrências com filtros |
+| POST | `/ocorrencias/:id/resolver` | Autenticado | Resolver ocorrência aberta |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |
