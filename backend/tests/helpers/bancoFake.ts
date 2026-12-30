@@ -58,6 +58,8 @@ function combina(valor: any, condicao: any): boolean {
   return valor === condicao;
 }
 
+let estadoAtual: any = null;
+
 function filtrar(itens: any[], where: any = {}) {
   return itens.filter((item) =>
     Object.entries(where).every(([campo, condicao]: any) => {
@@ -66,6 +68,10 @@ function filtrar(itens: any[], where: any = {}) {
       }
       if (campo === 'AND') {
         return condicao.every((sub: any) => filtrar([item], sub).length === 1);
+      }
+      if (campo === 'cartao' && estadoAtual) {
+        const cartao = estadoAtual.cartoes.find((c: any) => c.id === item.cartaoId);
+        return cartao ? filtrar([cartao], condicao).length === 1 : false;
       }
       return combina(item[campo], condicao);
     }),
@@ -131,6 +137,7 @@ export function criarBancoFake() {
       .map(ocorrenciaBanco),
   });
 
+  estadoAtual = estado;
   const banco: any = {
     estado,
     usuario: {
@@ -177,9 +184,13 @@ export function criarBancoFake() {
         const cartao = filtrar(estado.cartoes, where)[0];
         return cartao ? cartaoBanco(cartao) : null;
       },
-      async findMany({ where, take }: any = {}) {
-        const lista = filtrar(estado.cartoes, where).map(cartaoBanco);
+      async findMany({ where, take, skip }: any = {}) {
+        let lista = filtrar(estado.cartoes, where).map(cartaoBanco);
+        if (skip) lista = lista.slice(skip);
         return take ? lista.slice(0, take) : lista;
+      },
+      async count({ where }: any = {}) {
+        return filtrar(estado.cartoes, where).length;
       },
       async updateMany({ where, data }: any) {
         const cartao = estado.cartoes.find(
@@ -250,6 +261,9 @@ export function criarBancoFake() {
         if (take) lista = lista.slice(0, take);
         return lista;
       },
+      async count({ where }: any = {}) {
+        return filtrar(estado.movimentacoes, where).length;
+      },
       async create({ data }: any) {
         const mov = { id: novoId(), criadoEm: new Date(), ...data };
         estado.movimentacoes.push(mov);
@@ -265,12 +279,17 @@ export function criarBancoFake() {
         const ocorrencia = filtrar(estado.ocorrencias, where)[0];
         return ocorrencia ? ocorrenciaBanco(ocorrencia) : null;
       },
-      async findMany({ where }: any = {}) {
-        return filtrar(estado.ocorrencias, where)
+      async findMany({ where, take, skip }: any = {}) {
+        let lista = filtrar(estado.ocorrencias, where)
           .slice()
           .reverse()
           .sort((a: any, b: any) => b.criadoEm - a.criadoEm)
           .map(ocorrenciaBanco);
+        if (skip) lista = lista.slice(skip);
+        return take ? lista.slice(0, take) : lista;
+      },
+      async count({ where }: any = {}) {
+        return filtrar(estado.ocorrencias, where).length;
       },
       async update({ where, data }: any) {
         const ocorrencia = estado.ocorrencias.find((item: any) => item.id === where.id);

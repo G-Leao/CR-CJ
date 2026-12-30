@@ -84,24 +84,26 @@ export async function listarOcorrencias(
     busca?: string;
   },
 ) {
+  const busca = filtros.busca?.trim();
   const ocorrencias = await db.ocorrencia.findMany({
     where: {
       ...(filtros.status ? { statusOcorrencia: filtros.status } : {}),
       ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
       ...(filtros.cartaoId ? { cartaoId: filtros.cartaoId } : {}),
+      // Tipo e busca do cartao filtram na consulta, sem corte antes.
+      ...(filtros.tipoCartao || busca
+        ? {
+            cartao: {
+              ...(filtros.tipoCartao ? { tipo: filtros.tipoCartao } : {}),
+              ...(busca ? { numero: { contains: busca, mode: 'insensitive' } } : {}),
+            },
+          }
+        : {}),
     },
     include: includeOcorrencia,
     orderBy: { criadoEm: 'desc' },
-    take: 500,
   });
-  const busca = filtros.busca?.trim().toUpperCase();
-  return ocorrencias
-    .filter((ocorrencia) => {
-      if (filtros.tipoCartao && ocorrencia.cartao?.tipo !== filtros.tipoCartao) return false;
-      if (busca && !ocorrencia.cartao?.numero.toUpperCase().includes(busca)) return false;
-      return true;
-    })
-    .map(apresentarOcorrencia);
+  return ocorrencias.map(apresentarOcorrencia);
 }
 
 export async function resolverOcorrencia(db: Database, id: string, resolvidaPorId: string) {

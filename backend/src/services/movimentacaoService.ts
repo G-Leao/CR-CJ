@@ -53,7 +53,6 @@ const includeCartao = {
       servico: { select: { id: true, descricao: true, status: true } },
     },
     orderBy: { criadoEm: 'desc' },
-    take: 50,
   },
 };
 
@@ -78,7 +77,6 @@ export async function listarMovimentacoes(db: Database, cartaoId: string) {
     where: { cartaoId },
     include: includeMovimentacao,
     orderBy: { criadoEm: 'desc' },
-    take: 200,
   });
   // Somente leitura: movimentacao nao tem edicao nem exclusao na API.
   return movimentacoes.map(apresentarMovimentacao);

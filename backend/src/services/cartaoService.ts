@@ -40,7 +40,6 @@ const includeCartao = {
       servico: { select: { id: true, descricao: true, status: true } },
     },
     orderBy: { criadoEm: 'desc' },
-    take: 50,
   },
 };
 
@@ -81,7 +80,6 @@ export async function listarCartoes(
     },
     include: includeCartao,
     orderBy: [{ atualizadoEm: 'desc' }, { numero: 'asc' }],
-    take: 200,
   });
   return cartoes.map((cartao) => apresentarCartao(cartao));
 }
