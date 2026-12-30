@@ -36,6 +36,7 @@ export type CartaoCompleto = {
   localizacaoAtual?: { id: string; nome: string; codigo: string; ativo: boolean } | null;
   criadoPor?: { id: string; nome: string } | null;
   servicos?: ServicoCompleto[];
+  _count?: { servicos: number };
   movimentacoes?: MovimentacaoCompleta[];
 };
 
@@ -73,7 +74,7 @@ export function apresentarCartao(cartao: CartaoCompleto, comServicos = false) {
         }
       : null,
     servicoAtivo: servicoAtivo ? apresentarServico(servicoAtivo) : null,
-    totalServicos: servicos.length,
+    totalServicos: cartao._count?.servicos ?? servicos.length,
     ...(comServicos
       ? {
           servicos: servicos.map(apresentarServico),

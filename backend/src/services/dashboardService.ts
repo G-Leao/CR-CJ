@@ -40,10 +40,13 @@ const STATUS: StatusCartao[] = [
   'CANCELADO',
 ];
 
+// O dia da loja e o de America/Sao_Paulo, nao o do servidor: em
+// deploy UTC, o hoje viraria as 21h de Brasilia. O Brasil nao tem
+// horario de verao desde 2019, entao o deslocamento fixo de 3h vale.
 function inicioDoDia(data: Date) {
-  const copia = new Date(data);
-  copia.setHours(0, 0, 0, 0);
-  return copia;
+  const emBrasilia = new Date(data.getTime() - 3 * 60 * 60 * 1000);
+  emBrasilia.setUTCHours(0, 0, 0, 0);
+  return new Date(emBrasilia.getTime() + 3 * 60 * 60 * 1000);
 }
 
 // Dashboard de leitura: agrega o estado atual sem gravar nada. Status e

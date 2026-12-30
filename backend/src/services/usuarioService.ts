@@ -89,7 +89,7 @@ export async function atualizarUsuario(db: Database, id: string, dados: {
     data: {
       ...(dados.nome !== undefined ? { nome: dados.nome.trim() } : {}),
       ...(email ? { email } : {}),
-      ...(dados.senha ? { senhaHash: await bcrypt.hash(dados.senha, 12) } : {}),
+      ...(dados.senha ? { senhaHash: await bcrypt.hash(dados.senha, 12), tokenVersao: (atual.tokenVersao ?? 0) + 1 } : {}),
       ...(dados.perfil ? { perfil: dados.perfil } : {}),
       ...(dados.unidadeId !== undefined ? { unidadeId: dados.unidadeId || null } : {}),
     },

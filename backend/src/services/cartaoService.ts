@@ -59,6 +59,19 @@ async function validarUnidade(db: Database, unidadeId?: string | null) {
   }
 }
 
+// Listagem enxuta: sem historico de movimentacoes nem servicos
+// encerrados, que pesavam na rede da loja e no celular.
+const includeCartaoResumo = {
+  localizacaoAtual: true,
+  criadoPor: { select: { id: true, nome: true } },
+  servicos: {
+    where: { status: { in: ['ABERTO', 'EM_ANDAMENTO'] } },
+    include: { criadoPor: { select: { id: true, nome: true } } },
+    orderBy: { criadoEm: 'desc' },
+  },
+  _count: { select: { servicos: true } },
+};
+
 export async function listarCartoes(
   db: Database,
   filtros: { busca?: string; tipo?: TipoCartao; status?: StatusCartao | StatusCartao[] },
@@ -78,7 +91,7 @@ export async function listarCartoes(
         ? { numero: { contains: normalizarNumero(busca), mode: 'insensitive' } }
         : {}),
     },
-    include: includeCartao,
+    include: includeCartaoResumo,
     orderBy: [{ atualizadoEm: 'desc' }, { numero: 'asc' }],
   });
   return cartoes.map((cartao) => apresentarCartao(cartao));

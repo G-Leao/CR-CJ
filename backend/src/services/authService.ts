@@ -30,7 +30,7 @@ export async function login(
   }
 
   const token = jwt.sign(
-    { perfil: usuario.perfil },
+    { perfil: usuario.perfil, tv: usuario.tokenVersao ?? 0 },
     jwtSecret,
     { subject: usuario.id, expiresIn: jwtExpiresIn as SignOptions['expiresIn'] },
   );

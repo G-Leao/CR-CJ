@@ -43,9 +43,22 @@ export async function listarRecebimentosPendentes(
     orderBy: { atualizadoEm: 'asc' },
   });
 
+  // Ultimo envio de todos de uma vez, sem uma consulta por cartao.
+  const envios = cartoes.length
+    ? await db.movimentacao.findMany({
+        where: { cartaoId: { in: cartoes.map((cartao) => cartao.id) }, statusNovo: 'EM_TRANSITO' },
+        include: includeMovimentacao,
+        orderBy: { criadoEm: 'desc' },
+      })
+    : [];
+  const envioPorCartao = new Map<string, (typeof envios)[number]>();
+  for (const envio of envios) {
+    if (!envioPorCartao.has(envio.cartaoId)) envioPorCartao.set(envio.cartaoId, envio);
+  }
+
   const pendentes = [];
   for (const cartao of cartoes) {
-    const envio = await ultimoEnvio(db, cartao.id);
+    const envio = envioPorCartao.get(cartao.id) || null;
     if (filtro.destinoId && envio?.destinoId !== filtro.destinoId) continue;
     pendentes.push({
       cartao: apresentarCartao(cartao),

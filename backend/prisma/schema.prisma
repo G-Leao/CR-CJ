@@ -71,6 +71,7 @@ model Usuario {
   perfil     Perfil   @default(USUARIO)
   unidadeId  String?  @map("unidade_id") @db.Uuid
   ativo      Boolean  @default(true)
+  tokenVersao Int     @default(0) @map("token_versao")
   criadoEm   DateTime @default(now()) @map("criado_em")
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 

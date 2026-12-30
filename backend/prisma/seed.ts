@@ -22,6 +22,9 @@ async function main() {
 
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const senha = process.env.ADMIN_SENHA;
+  if (senha && (senha.length < 10 || senha.includes('troque'))) {
+    throw new Error('ADMIN_SENHA fraca ou de exemplo: use pelo menos 10 caracteres proprios.');
+  }
   if (!email || !senha) {
     console.log('Unidades criadas. ADMIN_EMAIL/ADMIN_SENHA ausentes: administrador nao criado.');
     return;

@@ -31,7 +31,17 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string, l
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
-  router.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  router.get('/health', async (_req, res) => {
+    // Health de verdade: sem banco, a API nao opera, entao nao
+    // respondo ok. Sem $queryRaw (testes) considero o banco presente.
+    try {
+      const banco = db as unknown as { $queryRaw?: (strings: TemplateStringsArray) => Promise<unknown> };
+      if (banco.$queryRaw) await banco.$queryRaw`SELECT 1`;
+      res.json({ status: 'ok', banco: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'erro', banco: 'indisponivel' });
+    }
+  });
   router.post('/auth/login', criarLimiteLogin(loginLimite), auth.login);
   router.get('/auth/me', protegido, auth.me);
   router.get('/unidades', protegido, unidades.listar);

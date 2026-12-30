@@ -4,6 +4,7 @@ export type UsuarioComUnidade = {
   email: string;
   perfil: 'ADMIN' | 'USUARIO';
   ativo: boolean;
+  tokenVersao?: number;
   unidadeId: string | null;
   criadoEm: Date;
   atualizadoEm: Date;
