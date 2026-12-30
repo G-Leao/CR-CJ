@@ -109,6 +109,9 @@ model Cartao {
   @@map("cartoes")
 }
 
+// Um servico ativo por cartao e travado por indice unico parcial
+// na migration 20261230120000_unicidade_operacional, que o Prisma
+// nao expressa no schema.
 model Servico {
   id          String        @id @default(uuid()) @db.Uuid
   cartaoId    String        @map("cartao_id") @db.Uuid
@@ -152,6 +155,8 @@ model Movimentacao {
   @@map("movimentacoes")
 }
 
+// Uma ocorrencia aberta por tipo e cartao segue o mesmo indice
+// unico parcial da migration de unicidade operacional.
 model Ocorrencia {
   id               String           @id @default(uuid()) @db.Uuid
   cartaoId         String           @map("cartao_id") @db.Uuid

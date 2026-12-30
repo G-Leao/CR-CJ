@@ -165,15 +165,28 @@ export async function criarServico(
     );
   }
 
-  const servico = await db.servico.create({
-    data: {
-      cartaoId,
-      descricao: dados.descricao.trim(),
-      observacao: dados.observacao?.trim() || null,
-      status: 'ABERTO',
-      criadoPorId,
-    },
-    include: includeServico,
-  });
-  return apresentarServico(servico);
+  try {
+    const servico = await db.servico.create({
+      data: {
+        cartaoId,
+        descricao: dados.descricao.trim(),
+        observacao: dados.observacao?.trim() || null,
+        status: 'ABERTO',
+        criadoPorId,
+      },
+      include: includeServico,
+    });
+    return apresentarServico(servico);
+  } catch (error) {
+    // Corrida entre duas pessoas: o indice unico parcial do banco
+    // barra o segundo servico ativo e aqui vira o mesmo 409 da regra.
+    if ((error as { code?: string })?.code === 'P2002') {
+      throw new AppError(
+        409,
+        'SERVICO_ATIVO_EXISTENTE',
+        'Este cartao ja possui um servico aberto ou em andamento.',
+      );
+    }
+    throw error;
+  }
 }
