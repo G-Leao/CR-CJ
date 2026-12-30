@@ -157,3 +157,46 @@ export const acaoPorStatusNovo: Record<StatusCartao, string> = {
   ENTREGUE: 'ENTREGAR',
   CANCELADO: 'CANCELAR',
 };
+
+export type TipoOcorrencia = 'NAO_LOCALIZADO' | 'DANIFICADO' | 'DIVERGENCIA' | 'OUTRA';
+export type StatusOcorrencia = 'ABERTA' | 'RESOLVIDA';
+
+export type OcorrenciaCompleta = {
+  id: string;
+  cartaoId: string;
+  tipo: TipoOcorrencia;
+  descricao: string;
+  statusOcorrencia: StatusOcorrencia;
+  registradaPorId: string;
+  resolvidaPorId: string | null;
+  criadoEm: Date;
+  resolvidoEm: Date | null;
+  cartao?: { id: string; tipo: TipoCartao; numero: string; statusAtual: StatusCartao } | null;
+  registradaPor?: { id: string; nome: string } | null;
+  resolvidaPor?: { id: string; nome: string } | null;
+};
+
+export function apresentarOcorrencia(ocorrencia: OcorrenciaCompleta) {
+  return {
+    id: ocorrencia.id,
+    cartao: ocorrencia.cartao
+      ? {
+          id: ocorrencia.cartao.id,
+          tipo: ocorrencia.cartao.tipo,
+          numero: ocorrencia.cartao.numero,
+          statusAtual: ocorrencia.cartao.statusAtual,
+        }
+      : null,
+    tipo: ocorrencia.tipo,
+    descricao: ocorrencia.descricao,
+    status: ocorrencia.statusOcorrencia,
+    registradaPor: ocorrencia.registradaPor
+      ? { id: ocorrencia.registradaPor.id, nome: ocorrencia.registradaPor.nome }
+      : null,
+    resolvidaPor: ocorrencia.resolvidaPor
+      ? { id: ocorrencia.resolvidaPor.id, nome: ocorrencia.resolvidaPor.nome }
+      : null,
+    criadoEm: ocorrencia.criadoEm,
+    resolvidoEm: ocorrencia.resolvidoEm,
+  };
+}

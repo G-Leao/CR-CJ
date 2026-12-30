@@ -33,11 +33,11 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pb-10">
+      <main className="conteudo-principal mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-3 bottom-3 z-20 mx-auto flex max-w-xl gap-2 rounded-3xl border border-white/10 bg-[#0d1729]/94 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:w-[26rem]" aria-label="Navegação principal">
+      <nav className="nav-inferior fixed inset-x-3 z-20 mx-auto flex max-w-xl gap-2 rounded-3xl border border-white/10 bg-[#0d1729]/94 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:w-[26rem]" aria-label="Navegação principal">
         <NavLink to="/" end className={classeLink}><Home size={20} aria-hidden="true" /> Início</NavLink>
         <NavLink to="/cartoes" className={classeLink}><CreditCard size={20} aria-hidden="true" /> Cartões</NavLink>
         <NavLink to="/operacao" className={classeLink}><LayoutGrid size={20} aria-hidden="true" /> Operação</NavLink>
