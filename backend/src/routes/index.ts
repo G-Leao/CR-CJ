@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { criarAuthController } from '../controllers/authController.js';
 import { criarCartaoController } from '../controllers/cartaoController.js';
 import { criarEnvioController } from '../controllers/envioController.js';
+import { criarHistoricoController } from '../controllers/historicoController.js';
 import { criarMovimentacaoController } from '../controllers/movimentacaoController.js';
 import { criarProducaoController } from '../controllers/producaoController.js';
 import { criarRecebimentoController } from '../controllers/recebimentoController.js';
@@ -19,6 +20,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const envios = criarEnvioController(db);
   const recebimentos = criarRecebimentoController(db);
   const producao = criarProducaoController(db);
+  const historico = criarHistoricoController(db);
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
@@ -40,6 +42,9 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   router.post('/cartoes/:id/recebimento', protegido, recebimentos.confirmar);
   router.get('/producao/filas', protegido, producao.filas);
   router.post('/cartoes/:id/producao', protegido, producao.avancar);
+  // Historico e somente leitura sobre os registros imutaveis.
+  router.get('/historico', protegido, historico.listar);
+  router.get('/cartoes/:id/historico', protegido, historico.doCartao);
 
   router.post('/usuarios', ...somenteAdmin, usuarios.criar);
   router.get('/usuarios', ...somenteAdmin, usuarios.listar);

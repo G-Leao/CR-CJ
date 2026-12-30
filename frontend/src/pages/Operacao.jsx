@@ -1,4 +1,4 @@
-import { ArrowRight, PackageCheck, Send, Wrench } from 'lucide-react';
+import { ArrowRight, History, PackageCheck, Send, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // Hub de operação: concentra as telas do fluxo fisico para a navegacao
@@ -15,6 +15,12 @@ export const atalhosOperacao = [
     titulo: 'Recebimentos',
     descricao: 'Confirmar a chegada dos cartões em trânsito.',
     Icone: PackageCheck,
+  },
+  {
+    para: '/historico',
+    titulo: 'Histórico',
+    descricao: 'Todas as movimentações registradas, com filtros por cartão, ação, unidade e período.',
+    Icone: History,
   },
   {
     para: '/producao',

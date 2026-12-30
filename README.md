@@ -20,7 +20,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 
 ## Estado atual
 
-**Fase 6 entregue: produção, pronto e entrega, sobre confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
+**Fase 7 entregue: histórico completo, sobre produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -57,6 +57,9 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 - Iniciar a produção e marcar pronto colocam o serviço ativo em andamento. Entregar conclui o serviço, com data de conclusão.
 - Pular etapa é bloqueado no back-end: entregar exige cartão pronto e cartão entregue não avança mais.
 - Cada avanço grava status, serviço e movimentação imutável na mesma transação.
+- Histórico geral das movimentações com filtros por número, tipo, ação, status, unidade de origem ou destino, usuário e período, com paginação.
+- Linha do tempo de cada cartão juntando movimentações e serviços em ordem cronológica.
+- Histórico é somente leitura: nenhum registro é editado ou apagado.
 - Schema já preparado para ocorrências, sem API dessa fase ainda.
 
 <p align="center">
@@ -113,7 +116,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 a 6
+## Rotas das Fases 1 a 7
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -133,6 +136,8 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | POST | `/cartoes/:id/recebimento` | Autenticado | Confirmar recebimento no destino do envio |
 | GET | `/producao/filas` | Autenticado | Filas de recebidos, em produção e prontos |
 | POST | `/cartoes/:id/producao` | Autenticado | Iniciar produção, marcar pronto ou entregar |
+| GET | `/historico` | Autenticado | Histórico geral com filtros e paginação |
+| GET | `/cartoes/:id/historico` | Autenticado | Linha do tempo do cartão |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |

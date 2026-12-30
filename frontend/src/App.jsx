@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import CardDetail from './pages/CardDetail.jsx';
 import Cards from './pages/Cards.jsx';
 import Envios from './pages/Envios.jsx';
+import Historico from './pages/Historico.jsx';
 import Home from './pages/Home.jsx';
 import Operacao from './pages/Operacao.jsx';
 import Producao from './pages/Producao.jsx';
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="envios" element={<Envios />} />
         <Route path="recebimentos" element={<Recebimentos />} />
         <Route path="producao" element={<Producao />} />
+        <Route path="historico" element={<Historico />} />
         <Route path="usuarios" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
