@@ -7,6 +7,7 @@ import { criarHistoricoController } from '../controllers/historicoController.js'
 import { criarMovimentacaoController } from '../controllers/movimentacaoController.js';
 import { criarOcorrenciaController } from '../controllers/ocorrenciaController.js';
 import { criarProducaoController } from '../controllers/producaoController.js';
+import { criarRelatorioController } from '../controllers/relatorioController.js';
 import { criarRecebimentoController } from '../controllers/recebimentoController.js';
 import { criarUnidadeController } from '../controllers/unidadeController.js';
 import { criarUsuarioController } from '../controllers/usuarioController.js';
@@ -25,6 +26,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const historico = criarHistoricoController(db);
   const ocorrencias = criarOcorrenciaController(db);
   const dashboard = criarDashboardController(db);
+  const relatorios = criarRelatorioController(db);
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
@@ -54,6 +56,10 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   router.get('/ocorrencias', protegido, ocorrencias.listar);
   router.post('/ocorrencias/:id/resolver', protegido, ocorrencias.resolver);
   router.get('/dashboard', protegido, dashboard.mostrar);
+  router.get('/relatorios/resumo', protegido, relatorios.resumo);
+  router.get('/relatorios/movimentacoes', protegido, relatorios.movimentacoes);
+  router.get('/relatorios/cartoes', protegido, relatorios.cartoes);
+  router.get('/relatorios/ocorrencias', protegido, relatorios.ocorrencias);
 
   router.post('/usuarios', ...somenteAdmin, usuarios.criar);
   router.get('/usuarios', ...somenteAdmin, usuarios.listar);

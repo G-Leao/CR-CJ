@@ -10,6 +10,7 @@ import Home from './pages/Home.jsx';
 import Ocorrencias from './pages/Ocorrencias.jsx';
 import Operacao from './pages/Operacao.jsx';
 import Producao from './pages/Producao.jsx';
+import Relatorios from './pages/Relatorios.jsx';
 import Recebimentos from './pages/Recebimentos.jsx';
 import Login from './pages/Login.jsx';
 import Users from './pages/Users.jsx';
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="historico" element={<Historico />} />
         <Route path="ocorrencias" element={<Ocorrencias />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="relatorios" element={<Relatorios />} />
         <Route path="usuarios" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

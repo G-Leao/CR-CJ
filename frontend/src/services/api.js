@@ -27,3 +27,24 @@ export async function api(path, options = {}) {
   }
   return data;
 }
+
+// Download autenticado de arquivo, como o CSV dos relatorios.
+export async function apiDownload(path, nomeArquivo) {
+  const token = tokenStorage.get();
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data?.erro?.mensagem || 'Nao foi possivel baixar o arquivo.');
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = nomeArquivo;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
