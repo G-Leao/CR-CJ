@@ -39,7 +39,7 @@ export function criarUsuarioController(db: never) {
     },
     async atualizar(req: Request, res: Response, next: NextFunction) {
       try {
-        res.json({ usuario: await atualizarUsuario(db, idSchema.parse(req.params.id), atualizarSchema.parse(req.body)) });
+        res.json({ usuario: await atualizarUsuario(db, idSchema.parse(req.params.id), atualizarSchema.parse(req.body), req.usuario!.id) });
       } catch (error) { next(error); }
     },
     async status(req: Request, res: Response, next: NextFunction) {
