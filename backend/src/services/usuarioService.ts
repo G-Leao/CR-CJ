@@ -60,11 +60,26 @@ export async function criarUsuario(db: Database, dados: {
   return apresentarUsuario(usuario);
 }
 
+async function contarAdminsAtivos(db: Database) {
+  const admins = await db.usuario.findMany({ where: { perfil: 'ADMIN', ativo: true } });
+  return admins.length;
+}
+
 export async function atualizarUsuario(db: Database, id: string, dados: {
   nome?: string; email?: string; senha?: string; perfil?: 'ADMIN' | 'USUARIO'; unidadeId?: string | null;
-}) {
+}, solicitanteId?: string) {
   const atual = await db.usuario.findUnique({ where: { id }, include });
   if (!atual) throw naoEncontrado('Usuario');
+  // Ninguem se rebaixa, e o ultimo administrador ativo nunca perde o
+  // perfil: sem isso o sistema fica sem quem crie e gerencie usuarios.
+  if (atual.perfil === 'ADMIN' && dados.perfil === 'USUARIO') {
+    if (id === solicitanteId) {
+      throw new AppError(409, 'AUTO_REBAIXAMENTO', 'Voce nao pode rebaixar o proprio usuario.');
+    }
+    if (atual.ativo && (await contarAdminsAtivos(db)) <= 1) {
+      throw new AppError(409, 'ULTIMO_ADMIN', 'Este e o ultimo administrador ativo. Promova outro administrador antes de rebaixar este.');
+    }
+  }
   const email = dados.email?.trim().toLowerCase();
   if (email) await validarEmailDisponivel(db, email, id);
   if (dados.unidadeId !== undefined) await validarUnidade(db, dados.unidadeId);
@@ -89,6 +104,9 @@ export async function alterarStatusUsuario(db: Database, id: string, ativo: bool
   }
   const atual = await db.usuario.findUnique({ where: { id }, include });
   if (!atual) throw naoEncontrado('Usuario');
+  if (!ativo && atual.perfil === 'ADMIN' && atual.ativo && (await contarAdminsAtivos(db)) <= 1) {
+    throw new AppError(409, 'ULTIMO_ADMIN', 'Este e o ultimo administrador ativo. Promova outro administrador antes de desativar este.');
+  }
   const usuario = await db.usuario.update({ where: { id }, data: { ativo }, include });
   return apresentarUsuario(usuario);
 }
