@@ -1,0 +1,58 @@
+import { ArrowRight, PackageCheck, Send, Wrench } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+// Hub de operação: concentra as telas do fluxo fisico para a navegacao
+// inferior continuar enxuta, com poucas opcoes e nome sempre visivel.
+export const atalhosOperacao = [
+  {
+    para: '/envios',
+    titulo: 'Envios em lote',
+    descricao: 'Enviar varios cartões aguardando envio para a mesma unidade.',
+    Icone: Send,
+  },
+  {
+    para: '/recebimentos',
+    titulo: 'Recebimentos',
+    descricao: 'Confirmar a chegada dos cartões em trânsito.',
+    Icone: PackageCheck,
+  },
+  {
+    para: '/producao',
+    titulo: 'Produção, pronto e entrega',
+    descricao: 'Filas de produção, cartões prontos e entrega.',
+    Icone: Wrench,
+  },
+];
+
+export default function Operação() {
+  return (
+    <div className="space-y-6">
+      <section>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Operação</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Fluxo dos cartões</h1>
+        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">
+          Envie, confirme o recebimento e acompanhe a produção ate a entrega, sempre com
+          registro de quem fez, quando fez e para onde o cartão foi.
+        </p>
+      </section>
+      <section className="grid gap-4 sm:grid-cols-2">
+        {atalhosOperacao.map(({ para, titulo, descricao, Icone }) => (
+          <Link
+            key={para}
+            to={para}
+            className="flex min-h-24 items-center gap-4 rounded-3xl border border-white/10 bg-white/[.045] p-5 transition hover:border-sky-300/30 hover:bg-sky-400/10"
+          >
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-400/15 text-sky-200">
+              <Icone size={23} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold">{titulo}</span>
+              <span className="mt-1 block text-sm text-slate-400">{descricao}</span>
+            </span>
+            <ArrowRight className="shrink-0 text-slate-500" size={20} aria-hidden="true" />
+          </Link>
+        ))}
+      </section>
+    </div>
+  );
+}
