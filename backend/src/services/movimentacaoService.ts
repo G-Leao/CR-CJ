@@ -17,6 +17,7 @@ import {
 export type Tx = {
   cartao: {
     findUnique: (args: unknown) => Promise<CartaoCompleto | null>;
+    findMany: (args: unknown) => Promise<CartaoCompleto[]>;
     updateMany: (args: unknown) => Promise<{ count: number }>;
   };
   servico: {
@@ -217,6 +218,17 @@ export async function registrarMovimentacaoNaTransacao(
         'CONFLITO_VERSAO',
         'Este cartao foi alterado por outra pessoa. Atualize a tela e tente de novo.',
       );
+    }
+
+    if (
+      (statusNovo === 'EM_PRODUCAO' || statusNovo === 'PRONTO') &&
+      servicoAtivo &&
+      servicoAtivo.status === 'ABERTO'
+    ) {
+      await tx.servico.update({
+        where: { id: servicoAtivo.id },
+        data: { status: 'EM_ANDAMENTO' },
+      });
     }
 
     if (statusNovo === 'ENTREGUE' && servicoAtivo) {
