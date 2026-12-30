@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="Cartões CJ e CR circulando entre Shopping, Rua 15, Avenida e Oficina">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b16"/><stop offset=".55" stop-color="#0b1526"/><stop offset="1" stop-color="#171106"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/><stop offset=".5" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0891b2"/><stop offset=".5" stop-color="#67e8f9"/><stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <path id="rota" d="M120 268 C300 170 430 300 600 218 C770 136 900 292 1080 190" fill="none"/>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <g opacity=".16" stroke="#38bdf8"><path d="M0 300 L1200 120"/><path d="M0 340 L1200 180"/><path d="M0 80 L1200 300"/></g>
+  <text x="64" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="800" fill="#f8fafc">CR <tspan fill="url(#gold)">·</tspan> CJ</text>
+  <text x="66" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="25" fill="#cbd5e1">Controle e rastreamento de cartões</text>
+  <text x="66" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#94a3b8">Cada cartão no lugar certo, com o histórico inteiro registrado.</text>
+  <use href="#rota" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+  <use href="#rota" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 22">
+    <animate attributeName="stroke-dashoffset" from="360" to="0" dur="7s" repeatCount="indefinite"/>
+  </use>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#e2e8f0" text-anchor="middle">
+    <g><circle cx="120" cy="268" r="13" fill="#0f172a" stroke="#fbbf24" stroke-width="4"><animate attributeName="r" values="11;16;11" dur="2.4s" repeatCount="indefinite"/></circle><text x="120" y="316">Shopping</text></g>
+    <g><circle cx="430" cy="262" r="13" fill="#0f172a" stroke="#22d3ee" stroke-width="4"><animate attributeName="r" values="16;11;16" dur="2.4s" repeatCount="indefinite"/></circle><text x="430" y="316">Rua 15</text></g>
+    <g><circle cx="745" cy="176" r="13" fill="#0f172a" stroke="#fbbf24" stroke-width="4"><animate attributeName="r" values="11;16;11" dur="2.4s" begin=".6s" repeatCount="indefinite"/></circle><text x="745" y="142">Avenida</text></g>
+    <g><circle cx="1080" cy="190" r="13" fill="#0f172a" stroke="#22d3ee" stroke-width="4"><animate attributeName="r" values="16;11;16" dur="2.4s" begin=".6s" repeatCount="indefinite"/></circle><text x="1080" y="238">Oficina</text></g>
+  </g>
+  <g>
+    <rect x="-58" y="-34" width="116" height="68" rx="14" fill="#111827" stroke="url(#gold)" stroke-width="3"/>
+    <rect x="-58" y="-14" width="116" height="13" fill="url(#gold)" opacity=".85"/>
+    <text y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="#fde68a">CJ</text>
+    <animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#rota"/></animateMotion>
+  </g>
+  <g opacity=".96">
+    <rect x="-52" y="-30" width="104" height="60" rx="13" fill="#0c1a2e" stroke="url(#cyan)" stroke-width="3"/>
+    <rect x="-52" y="-12" width="104" height="11" fill="url(#cyan)" opacity=".85"/>
+    <text y="21" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="800" fill="#a5f3fc">CR</text>
+    <animateMotion dur="9s" begin="-4.5s" repeatCount="indefinite" rotate="auto"><mpath href="#rota"/></animateMotion>
+  </g>
+</svg>

@@ -1,6 +1,22 @@
 # Sistema de Controle e Rastreamento de Cartões
 
+<p align="center">
+  <img src="assets/readme-hero.svg" alt="Cartões CJ e CR circulando entre Shopping, Rua 15, Avenida e Oficina" width="100%" />
+</p>
+
 Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Relógio) entre Shopping, Rua 15, Avenida e Oficina. Não é um CRM e não possui cadastro comercial de clientes.
+
+## O caminho de um cartão
+
+<p align="center">
+  <img src="assets/readme-fluxo.svg" alt="Fluxo animado do cartão, do cadastro até a entrega" width="100%" />
+</p>
+
+Localização responde onde o cartão está. Status responde em que etapa ele está. Eu separo os dois conceitos em todo o sistema, e cada mudança fica registrada em uma movimentação que nunca é editada nem apagada.
+
+<p align="center">
+  <img src="assets/readme-divisor.svg" alt="" width="100%" />
+</p>
 
 ## Estado atual
 
@@ -43,11 +59,19 @@ Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Rel�
 - Cada avanço grava status, serviço e movimentação imutável na mesma transação.
 - Schema já preparado para ocorrências, sem API dessa fase ainda.
 
+<p align="center">
+  <img src="assets/readme-divisor.svg" alt="" width="100%" />
+</p>
+
 ## Stack
 
 - Front-end: React, JavaScript, Vite e Tailwind CSS v4.
 - Back-end: Node.js, Express, TypeScript, Prisma e JWT.
 - Banco: PostgreSQL.
+
+<p align="center">
+  <img src="assets/readme-divisor.svg" alt="" width="100%" />
+</p>
 
 ## Como rodar localmente
 

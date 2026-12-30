@@ -4,6 +4,7 @@ import {
   apresentarServico,
   type CartaoCompleto,
   type ServicoCompleto,
+  type StatusCartao,
   type TipoCartao,
 } from '../utils/cartao.js';
 
@@ -61,12 +62,19 @@ async function validarUnidade(db: Database, unidadeId?: string | null) {
 
 export async function listarCartoes(
   db: Database,
-  filtros: { busca?: string; tipo?: TipoCartao },
+  filtros: { busca?: string; tipo?: TipoCartao; status?: StatusCartao | StatusCartao[] },
 ) {
   const busca = filtros.busca?.trim();
   const cartoes = await db.cartao.findMany({
     where: {
       ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
+      ...(filtros.status
+        ? {
+            statusAtual: Array.isArray(filtros.status)
+              ? { in: filtros.status }
+              : filtros.status,
+          }
+        : {}),
       ...(busca
         ? { numero: { contains: normalizarNumero(busca), mode: 'insensitive' } }
         : {}),

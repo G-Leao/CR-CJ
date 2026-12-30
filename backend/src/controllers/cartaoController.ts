@@ -11,9 +11,21 @@ import {
 const idSchema = z.uuid();
 const tipoSchema = z.enum(['CJ', 'CR']);
 
+const statusSchema = z.enum([
+  'CADASTRADO',
+  'AGUARDANDO_ENVIO',
+  'EM_TRANSITO',
+  'RECEBIDO',
+  'EM_PRODUCAO',
+  'PRONTO',
+  'ENTREGUE',
+  'CANCELADO',
+]);
+
 const listarSchema = z.object({
   busca: z.string().trim().max(50).optional(),
   tipo: tipoSchema.optional(),
+  status: statusSchema.optional(),
 });
 
 const criarCartaoSchema = z.object({
