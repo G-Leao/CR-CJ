@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { criarAuthController } from '../controllers/authController.js';
+import { criarCartaoController } from '../controllers/cartaoController.js';
 import { criarUnidadeController } from '../controllers/unidadeController.js';
 import { criarUsuarioController } from '../controllers/usuarioController.js';
 import { autenticar, exigirPerfil } from '../middlewares/auth.js';
@@ -9,6 +10,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const auth = criarAuthController(db, jwtSecret, jwtExpiresIn);
   const usuarios = criarUsuarioController(db);
   const unidades = criarUnidadeController(db);
+  const cartoes = criarCartaoController(db);
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
@@ -16,6 +18,12 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   router.post('/auth/login', auth.login);
   router.get('/auth/me', protegido, auth.me);
   router.get('/unidades', protegido, unidades.listar);
+
+  router.post('/cartoes', protegido, cartoes.criar);
+  router.get('/cartoes', protegido, cartoes.listar);
+  router.get('/cartoes/:id', protegido, cartoes.buscar);
+  router.post('/cartoes/:id/servicos', protegido, cartoes.criarServico);
+  router.get('/cartoes/:id/servicos', protegido, cartoes.listarServicos);
 
   router.post('/usuarios', ...somenteAdmin, usuarios.criar);
   router.get('/usuarios', ...somenteAdmin, usuarios.listar);
