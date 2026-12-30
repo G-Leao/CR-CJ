@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { criarAuthController } from '../controllers/authController.js';
 import { criarCartaoController } from '../controllers/cartaoController.js';
+import { criarDashboardController } from '../controllers/dashboardController.js';
 import { criarEnvioController } from '../controllers/envioController.js';
 import { criarHistoricoController } from '../controllers/historicoController.js';
 import { criarMovimentacaoController } from '../controllers/movimentacaoController.js';
@@ -23,6 +24,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   const producao = criarProducaoController(db);
   const historico = criarHistoricoController(db);
   const ocorrencias = criarOcorrenciaController(db);
+  const dashboard = criarDashboardController(db);
   const protegido = autenticar(db, jwtSecret);
   const somenteAdmin = [protegido, exigirPerfil('ADMIN')];
 
@@ -51,6 +53,7 @@ export function criarRotas(db: never, jwtSecret: string, jwtExpiresIn: string) {
   router.post('/ocorrencias', protegido, ocorrencias.criar);
   router.get('/ocorrencias', protegido, ocorrencias.listar);
   router.post('/ocorrencias/:id/resolver', protegido, ocorrencias.resolver);
+  router.get('/dashboard', protegido, dashboard.mostrar);
 
   router.post('/usuarios', ...somenteAdmin, usuarios.criar);
   router.get('/usuarios', ...somenteAdmin, usuarios.listar);

@@ -1,9 +1,15 @@
-import { AlertTriangle, ArrowRight, History, PackageCheck, Send, Wrench } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Gauge, History, PackageCheck, Send, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // Hub de operação: concentra as telas do fluxo fisico para a navegacao
 // inferior continuar enxuta, com poucas opcoes e nome sempre visivel.
 export const atalhosOperacao = [
+  {
+    para: '/dashboard',
+    titulo: 'Dashboard',
+    descricao: 'Números da operação agora: status, unidades, ocorrências e movimentações recentes.',
+    Icone: Gauge,
+  },
   {
     para: '/envios',
     titulo: 'Envios em lote',
