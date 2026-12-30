@@ -1,4 +1,4 @@
-import { ArrowRight, History, PackageCheck, Send, Wrench } from 'lucide-react';
+import { AlertTriangle, ArrowRight, History, PackageCheck, Send, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // Hub de operação: concentra as telas do fluxo fisico para a navegacao
@@ -15,6 +15,12 @@ export const atalhosOperacao = [
     titulo: 'Recebimentos',
     descricao: 'Confirmar a chegada dos cartões em trânsito.',
     Icone: PackageCheck,
+  },
+  {
+    para: '/ocorrencias',
+    titulo: 'Ocorrências',
+    descricao: 'Cartão não localizado, danificado ou com divergência, sem mudar o status dele.',
+    Icone: AlertTriangle,
   },
   {
     para: '/historico',

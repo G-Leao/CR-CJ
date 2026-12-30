@@ -6,6 +6,7 @@ import Cards from './pages/Cards.jsx';
 import Envios from './pages/Envios.jsx';
 import Historico from './pages/Historico.jsx';
 import Home from './pages/Home.jsx';
+import Ocorrencias from './pages/Ocorrencias.jsx';
 import Operacao from './pages/Operacao.jsx';
 import Producao from './pages/Producao.jsx';
 import Recebimentos from './pages/Recebimentos.jsx';
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="recebimentos" element={<Recebimentos />} />
         <Route path="producao" element={<Producao />} />
         <Route path="historico" element={<Historico />} />
+        <Route path="ocorrencias" element={<Ocorrencias />} />
         <Route path="usuarios" element={<ProtectedRoute adminOnly><Users /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -14,6 +14,13 @@ export const rotulosStatusCartao = {
   CANCELADO: 'Cancelado',
 };
 
+export const rotulosTipoOcorrencia = {
+  NAO_LOCALIZADO: 'Não localizado',
+  DANIFICADO: 'Danificado',
+  DIVERGENCIA: 'Divergência',
+  OUTRA: 'Outra',
+};
+
 export const rotulosStatusServico = {
   ABERTO: 'Aberto',
   EM_ANDAMENTO: 'Em andamento',
