@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="190" viewBox="0 0 1200 190" role="img" aria-label="Fluxo do cartão: cadastrado, aguardando envio, em trânsito, recebido, em produção, pronto e entregue">
+  <defs><linearGradient id="linha" x1="0" x2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset=".5" stop-color="#fde68a"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+  <rect width="1200" height="190" rx="24" fill="#0b1220"/>
+  <path d="M80 82 H1120" stroke="#263449" stroke-width="6" stroke-linecap="round"/>
+  <path d="M80 82 H1120" stroke="url(#linha)" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 24"><animate attributeName="stroke-dashoffset" from="400" to="0" dur="6s" repeatCount="indefinite"/></path>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <g><circle cx="80" cy="82" r="24" fill="#111827" stroke="#fbbf24" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" repeatCount="indefinite"/></circle><text x="80" y="90" font-size="19" font-weight="800" fill="#fde68a">1</text><text x="80" y="142" font-size="17" fill="#e2e8f0">Cadastrado</text></g>
+    <g><circle cx="253" cy="82" r="24" fill="#111827" stroke="#fbbf24" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" begin=".4s" repeatCount="indefinite"/></circle><text x="253" y="90" font-size="19" font-weight="800" fill="#fde68a">2</text><text x="253" y="142" font-size="17" fill="#e2e8f0">Aguardando envio</text></g>
+    <g><circle cx="426" cy="82" r="24" fill="#111827" stroke="#fbbf24" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" begin=".8s" repeatCount="indefinite"/></circle><text x="426" y="90" font-size="19" font-weight="800" fill="#fde68a">3</text><text x="426" y="142" font-size="17" fill="#e2e8f0">Em trânsito</text></g>
+    <g><circle cx="600" cy="82" r="24" fill="#111827" stroke="#67e8f9" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" begin="1.2s" repeatCount="indefinite"/></circle><text x="600" y="90" font-size="19" font-weight="800" fill="#a5f3fc">4</text><text x="600" y="142" font-size="17" fill="#e2e8f0">Recebido</text></g>
+    <g><circle cx="773" cy="82" r="24" fill="#111827" stroke="#67e8f9" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" begin="1.6s" repeatCount="indefinite"/></circle><text x="773" y="90" font-size="19" font-weight="800" fill="#a5f3fc">5</text><text x="773" y="142" font-size="17" fill="#e2e8f0">Em produção</text></g>
+    <g><circle cx="946" cy="82" r="24" fill="#111827" stroke="#67e8f9" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" begin="2s" repeatCount="indefinite"/></circle><text x="946" y="90" font-size="19" font-weight="800" fill="#a5f3fc">6</text><text x="946" y="142" font-size="17" fill="#e2e8f0">Pronto</text></g>
+    <g><circle cx="1120" cy="82" r="24" fill="#111827" stroke="#34d399" stroke-width="4"><animate attributeName="r" values="21;27;21" dur="2.8s" begin="2.4s" repeatCount="indefinite"/></circle><text x="1120" y="90" font-size="19" font-weight="800" fill="#a7f3d0">7</text><text x="1120" y="142" font-size="17" fill="#e2e8f0">Entregue</text></g>
+  </g>
+  <circle r="8" fill="#fff7ed"><animateMotion dur="7s" repeatCount="indefinite" path="M80 82 H1120"/></circle>
+</svg>
