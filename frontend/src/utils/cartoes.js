@@ -31,3 +31,28 @@ export function formatarData(valor) {
     minute: '2-digit',
   }).format(new Date(valor));
 }
+
+// Espelho do mapa do back-end, so para montar as opcoes da tela.
+// Quem decide se a transicao vale e sempre o back-end.
+export const transicoesPermitidas = {
+  CADASTRADO: ['AGUARDANDO_ENVIO', 'CANCELADO'],
+  AGUARDANDO_ENVIO: ['EM_TRANSITO', 'CADASTRADO', 'CANCELADO'],
+  EM_TRANSITO: ['RECEBIDO'],
+  RECEBIDO: ['EM_PRODUCAO', 'PRONTO', 'AGUARDANDO_ENVIO', 'CANCELADO'],
+  EM_PRODUCAO: ['PRONTO', 'AGUARDANDO_ENVIO', 'CANCELADO'],
+  PRONTO: ['ENTREGUE', 'AGUARDANDO_ENVIO', 'CANCELADO'],
+  ENTREGUE: [],
+  CANCELADO: [],
+};
+
+export const rotulosAcao = {
+  PREPARAR_ENVIO: 'Preparar envio',
+  ENVIAR: 'Enviar',
+  RECEBER: 'Receber',
+  INICIAR_PRODUCAO: 'Iniciar produção',
+  MARCAR_PRONTO: 'Marcar pronto',
+  ENTREGAR: 'Entregar',
+  CANCELAR: 'Cancelar',
+  RETORNAR_CADASTRO: 'Retornar para cadastrado',
+  MUDANCA_LOCALIZACAO: 'Mudança de localização',
+};

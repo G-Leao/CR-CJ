@@ -36,6 +36,7 @@ export type CartaoCompleto = {
   localizacaoAtual?: { id: string; nome: string; codigo: string; ativo: boolean } | null;
   criadoPor?: { id: string; nome: string } | null;
   servicos?: ServicoCompleto[];
+  movimentacoes?: MovimentacaoCompleta[];
 };
 
 export function apresentarServico(servico: ServicoCompleto) {
@@ -73,7 +74,12 @@ export function apresentarCartao(cartao: CartaoCompleto, comServicos = false) {
       : null,
     servicoAtivo: servicoAtivo ? apresentarServico(servicoAtivo) : null,
     totalServicos: servicos.length,
-    ...(comServicos ? { servicos: servicos.map(apresentarServico) } : {}),
+    ...(comServicos
+      ? {
+          servicos: servicos.map(apresentarServico),
+          movimentacoes: (cartao.movimentacoes || []).map(apresentarMovimentacao),
+        }
+      : {}),
     criadoPor: cartao.criadoPor
       ? { id: cartao.criadoPor.id, nome: cartao.criadoPor.nome }
       : null,
@@ -81,3 +87,73 @@ export function apresentarCartao(cartao: CartaoCompleto, comServicos = false) {
     atualizadoEm: cartao.atualizadoEm,
   };
 }
+
+export type MovimentacaoCompleta = {
+  id: string;
+  cartaoId: string;
+  servicoId: string | null;
+  usuarioId: string;
+  acao: string;
+  statusAnterior: StatusCartao | null;
+  statusNovo: StatusCartao;
+  origemId: string | null;
+  destinoId: string | null;
+  observacao: string | null;
+  criadoEm: Date;
+  usuario?: { id: string; nome: string } | null;
+  origem?: { id: string; nome: string; codigo: string } | null;
+  destino?: { id: string; nome: string; codigo: string } | null;
+  servico?: { id: string; descricao: string; status: StatusServico } | null;
+};
+
+const apresentarUnidade = (unidade?: { id: string; nome: string; codigo: string } | null) =>
+  unidade ? { id: unidade.id, nome: unidade.nome, codigo: unidade.codigo } : null;
+
+export function apresentarMovimentacao(movimentacao: MovimentacaoCompleta) {
+  return {
+    id: movimentacao.id,
+    cartaoId: movimentacao.cartaoId,
+    servico: movimentacao.servico
+      ? {
+          id: movimentacao.servico.id,
+          descricao: movimentacao.servico.descricao,
+          status: movimentacao.servico.status,
+        }
+      : null,
+    usuario: movimentacao.usuario
+      ? { id: movimentacao.usuario.id, nome: movimentacao.usuario.nome }
+      : null,
+    acao: movimentacao.acao,
+    statusAnterior: movimentacao.statusAnterior,
+    statusNovo: movimentacao.statusNovo,
+    origem: apresentarUnidade(movimentacao.origem),
+    destino: apresentarUnidade(movimentacao.destino),
+    observacao: movimentacao.observacao,
+    criadoEm: movimentacao.criadoEm,
+  };
+}
+
+// Mapa central de transicoes. O back-end e a autoridade: o front apenas
+// espelha este mapa para montar as opcoes, e qualquer pedido fora dele
+// e bloqueado aqui.
+export const transicoesPermitidas: Record<StatusCartao, StatusCartao[]> = {
+  CADASTRADO: ['AGUARDANDO_ENVIO', 'CANCELADO'],
+  AGUARDANDO_ENVIO: ['EM_TRANSITO', 'CADASTRADO', 'CANCELADO'],
+  EM_TRANSITO: ['RECEBIDO'],
+  RECEBIDO: ['EM_PRODUCAO', 'PRONTO', 'AGUARDANDO_ENVIO', 'CANCELADO'],
+  EM_PRODUCAO: ['PRONTO', 'AGUARDANDO_ENVIO', 'CANCELADO'],
+  PRONTO: ['ENTREGUE', 'AGUARDANDO_ENVIO', 'CANCELADO'],
+  ENTREGUE: [],
+  CANCELADO: [],
+};
+
+export const acaoPorStatusNovo: Record<StatusCartao, string> = {
+  CADASTRADO: 'RETORNAR_CADASTRO',
+  AGUARDANDO_ENVIO: 'PREPARAR_ENVIO',
+  EM_TRANSITO: 'ENVIAR',
+  RECEBIDO: 'RECEBER',
+  EM_PRODUCAO: 'INICIAR_PRODUCAO',
+  PRONTO: 'MARCAR_PRONTO',
+  ENTREGUE: 'ENTREGAR',
+  CANCELADO: 'CANCELAR',
+};
