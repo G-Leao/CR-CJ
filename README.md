@@ -20,7 +20,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 
 ## Estado atual
 
-**Fase 9 entregue: dashboard, sobre ocorrências da Fase 8, histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
+**Fase 10 entregue: relatórios, sobre dashboard da Fase 9, ocorrências da Fase 8, histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -64,6 +64,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 - Não localizado é ocorrência e nunca substitui o status: registrar ocorrência não muda status nem localização conhecida do cartão.
 - Um cartão não abre duas ocorrências iguais ao mesmo tempo, e ocorrência resolvida não resolve de novo.
 - Dashboard com totais da operação, cartões por status, por tipo e por unidade, ocorrências abertas, não localizados, movimentações de hoje e dos últimos 7 dias e movimentações recentes.
+- Relatórios do período com envios, recebimentos, entregas, fluxo entre unidades, tempo médio em trânsito e exportação em CSV de movimentações, cartões e ocorrências, com ponto e vírgula para abrir na planilha.
 
 <p align="center">
   <img src="assets/readme-divisor.svg" alt="" width="100%" />
@@ -119,7 +120,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 a 9
+## Rotas das Fases 1 a 10
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -145,6 +146,10 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | GET | `/ocorrencias` | Autenticado | Listar ocorrências com filtros |
 | POST | `/ocorrencias/:id/resolver` | Autenticado | Resolver ocorrência aberta |
 | GET | `/dashboard` | Autenticado | Números agregados da operação |
+| GET | `/relatorios/resumo` | Autenticado | Resumo do período com fluxo e tempo médio em trânsito |
+| GET | `/relatorios/movimentacoes` | Autenticado | Movimentações do período em JSON ou CSV |
+| GET | `/relatorios/cartoes` | Autenticado | Cartões com status e localização em JSON ou CSV |
+| GET | `/relatorios/ocorrencias` | Autenticado | Ocorrências do período em JSON ou CSV |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |
