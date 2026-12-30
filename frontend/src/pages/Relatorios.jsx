@@ -92,7 +92,7 @@ export default function Relatorios() {
 
       {resumo && (
         <>
-          <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo do período">
+          <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4" aria-label="Resumo do período">
             {[
               { Icone: Send, rotulo: 'envios no período', valor: resumo.envios },
               { Icone: Truck, rotulo: 'recebimentos no período', valor: resumo.recebimentos },

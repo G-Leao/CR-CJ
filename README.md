@@ -20,7 +20,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 
 ## Estado atual
 
-**Fase 10 entregue: relatórios, sobre dashboard da Fase 9, ocorrências da Fase 8, histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
+**Fase 11 entregue: revisão de responsividade mobile, fechando as 11 fases sobre relatórios da Fase 10, dashboard da Fase 9, ocorrências da Fase 8, histórico completo da Fase 7, produção e entrega da Fase 6, confirmação de recebimento da Fase 5, envios em lote da Fase 4, movimentações da Fase 3, cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -65,6 +65,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 - Um cartão não abre duas ocorrências iguais ao mesmo tempo, e ocorrência resolvida não resolve de novo.
 - Dashboard com totais da operação, cartões por status, por tipo e por unidade, ocorrências abertas, não localizados, movimentações de hoje e dos últimos 7 dias e movimentações recentes.
 - Relatórios do período com envios, recebimentos, entregas, fluxo entre unidades, tempo médio em trânsito e exportação em CSV de movimentações, cartões e ocorrências, com ponto e vírgula para abrir na planilha.
+- Revisão mobile de todas as telas: sem rolagem lateral, navegação inferior com nome sempre visível e área segura do aparelho, campos com fonte de 16px para não dar zoom ao focar, alvos de toque confortáveis, foco visível para teclado e respeito a movimento reduzido.
 
 <p align="center">
   <img src="assets/readme-divisor.svg" alt="" width="100%" />
@@ -120,7 +121,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 a 10
+## Rotas das Fases 1 a 11
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -167,7 +168,7 @@ cd ../frontend
 npm run build
 ```
 
-Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço, e a Fase 3, com proteção das movimentações, ausência de edição e exclusão, transição inválida bloqueada, envio sem serviço ativo bloqueado, envio com registro completo de usuário, ação, status, origem, destino, serviço e observação, localização mantida na origem até o recebimento, produção, pronto e entrega concluindo o serviço, mudança só de localização e desfazimento completo quando a gravação da movimentação falha dentro da transação, e a Fase 4, com login obrigatório, lote válido enviado para o mesmo destino com localização mantida na origem, lote inteiro desfeito quando um cartão não pode ser enviado, cartão repetido bloqueado, destino igual à origem e destino inválido bloqueados, cartão sem serviço ativo fora do lote e filtro da listagem por status, e a Fase 5, com login obrigatório, fila de pendentes com destino esperado e filtro por destino, confirmação mudando status e localização para o destino, bloqueio de cartão fora de trânsito e chegada em unidade diferente tratada como divergência sem confirmar, e a Fase 6, com login obrigatório, fluxo completo das filas com serviço em andamento na produção e concluído na entrega, bloqueio de pular etapa e de avançar cartão entregue e pronto direto do recebido. Eles usam um banco fake em memória para não depender do PostgreSQL.
+Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço, e a Fase 3, com proteção das movimentações, ausência de edição e exclusão, transição inválida bloqueada, envio sem serviço ativo bloqueado, envio com registro completo de usuário, ação, status, origem, destino, serviço e observação, localização mantida na origem até o recebimento, produção, pronto e entrega concluindo o serviço, mudança só de localização e desfazimento completo quando a gravação da movimentação falha dentro da transação, e a Fase 4, com login obrigatório, lote válido enviado para o mesmo destino com localização mantida na origem, lote inteiro desfeito quando um cartão não pode ser enviado, cartão repetido bloqueado, destino igual à origem e destino inválido bloqueados, cartão sem serviço ativo fora do lote e filtro da listagem por status, e a Fase 5, com login obrigatório, fila de pendentes com destino esperado e filtro por destino, confirmação mudando status e localização para o destino, bloqueio de cartão fora de trânsito e chegada em unidade diferente tratada como divergência sem confirmar, e a Fase 6, com login obrigatório, fluxo completo das filas com serviço em andamento na produção e concluído na entrega, bloqueio de pular etapa e de avançar cartão entregue e pronto direto do recebido, a Fase 7, com histórico filtrado e paginado e linha do tempo do cartão, a Fase 8, com ocorrência sem mudar status nem localização, a Fase 9, com agregação do dashboard, a Fase 10, com resumo do período e CSV com escape, e a Fase 11, com regressão das rotas protegidas de todas as fases. Eles usam um banco fake em memória para não depender do PostgreSQL.
 
 Para validar o banco real, suba o Docker Compose, rode migration e seed e faça login com o administrador definido no seu `.env`.
 
@@ -183,6 +184,15 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 - `NAO_LOCALIZADO` é tipo de ocorrência, nunca status do cartão.
 - As APIs e validações operacionais das próximas regras entram nas fases correspondentes.
 
-## Fora desta fase
+## Roteiro de teste no celular
 
-Histórico completo, ocorrências, dashboard, relatórios e cadastro comercial de clientes.
+1. Abra o sistema no celular e faça login. A navegação inferior mostra Início, Cartões, Operação e, para administrador, Usuários, sempre com nome visível e sem cobrir o conteúdo.
+2. Em Cartões, cadastre um CJ e um CR, registre o serviço de cada um e confira que tocar nos campos não dá zoom na tela.
+3. Em Operação, prepare o envio, envie em lote para outra unidade, confirme o recebimento e avance produção, pronto e entrega, conferindo o spinner e os controles desabilitados enquanto cada linha salva.
+4. Registre uma ocorrência de não localizado e confira que o status do cartão não muda. Resolva a ocorrência.
+5. Abra Dashboard, Histórico e Relatórios, filtre por período e baixe um CSV.
+6. Vire o aparelho de lado e volte: nenhuma tela deve rolar para os lados nem cortar botão ou texto.
+
+## Fora do escopo
+
+Cadastro comercial de clientes, que já existe em outro sistema.

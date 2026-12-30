@@ -44,3 +44,58 @@ select.campo option { color: #0b1220; }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 1.8s; }
 }
+
+/* Fase 11: revisao de responsividade mobile. */
+html, body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  overflow-wrap: break-word;
+}
+/* Fonte de 16px nos campos evita o zoom automatico ao focar no celular. */
+.campo {
+  font-size: 16px;
+  min-height: 52px;
+}
+button, a, select, input, textarea {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid rgb(56 189 248 / .75);
+  outline-offset: 2px;
+}
+/* Navegacao inferior respeitando a area segura do aparelho. */
+.nav-inferior {
+  bottom: calc(.75rem + env(safe-area-inset-bottom));
+}
+.conteudo-principal {
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .conteudo-principal {
+    padding-bottom: 2.5rem;
+  }
+}
+/* Telas bem estreitas: titulo menor e respiro lateral menor. */
+@media (max-width: 380px) {
+  h1 {
+    font-size: 1.65rem;
+    line-height: 1.15;
+  }
+  .campo {
+    padding-inline: .85rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+  .spinner {
+    animation-duration: 1.8s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
