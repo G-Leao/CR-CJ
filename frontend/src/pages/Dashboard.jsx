@@ -62,7 +62,7 @@ export default function Dashboard() {
         </p>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Números principais">
+      <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4" aria-label="Números principais">
         <Numero Icone={CreditCard} rotulo={`cartões no total, ${porTipo.CJ} CJ e ${porTipo.CR} CR`} valor={totais.cartoes} para="/cartoes" />
         <Numero Icone={Send} rotulo="aguardando envio" valor={totais.aguardandoEnvio} para="/envios" />
         <Numero Icone={Truck} rotulo="em trânsito" valor={totais.emTransito} para="/recebimentos" />
