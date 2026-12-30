@@ -31,6 +31,16 @@ const includeCartao = {
     include: { criadoPor: { select: { id: true, nome: true } } },
     orderBy: { criadoEm: 'desc' },
   },
+  movimentacoes: {
+    include: {
+      usuario: { select: { id: true, nome: true } },
+      origem: true,
+      destino: true,
+      servico: { select: { id: true, descricao: true, status: true } },
+    },
+    orderBy: { criadoEm: 'desc' },
+    take: 50,
+  },
 };
 
 const includeServico = {

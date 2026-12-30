@@ -4,7 +4,7 @@ Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Rel�
 
 ## Estado atual
 
-**Fase 2 entregue: cartões e serviços, sobre a base e autenticação da Fase 1.**
+**Fase 3 entregue: movimentações, sobre cartões e serviços da Fase 2 e a base e autenticação da Fase 1.**
 
 - Login com JWT e senha com hash bcrypt.
 - Perfis `ADMIN` e `USUARIO`. Somente `ADMIN` cria, edita, ativa e desativa usuários.
@@ -19,7 +19,15 @@ Sistema web interno para controlar cartões CJ (Cartão Joia) e CR (Cartão Rel�
 - Localização e status continuam sendo conceitos separados.
 - Rotas protegidas no front-end e no back-end, com validação dos dados no back-end.
 - Interface mobile-first.
-- Schema já preparado para movimentações imutáveis e ocorrências, sem APIs dessas fases ainda.
+- Movimentação individual do cartão com transições de status validadas no back-end, mapa central de transições e bloqueio das inválidas.
+- Preparar envio e enviar exigem serviço ativo vinculado ao cartão. Enviar exige origem conhecida e destino diferente da origem.
+- Em trânsito, a localização conhecida continua sendo a origem. Ela só muda no registro do recebimento, que usa o destino do envio quando a unidade não é informada.
+- Mudança apenas de localização, sem trocar o status, também fica registrada.
+- Toda movimentação registra usuário, data e hora, ação, status anterior, status novo, origem, destino, serviço ativo e observação.
+- Movimentações são imutáveis: a API só registra e lista, sem edição nem exclusão.
+- Status, localização, conclusão do serviço na entrega e registro da movimentação acontecem na mesma transação, com trava otimista pela versão do cartão.
+- Entregar conclui o serviço ativo. Cartão entregue ou cancelado não avança mais.
+- Schema já preparado para ocorrências, sem API dessa fase ainda.
 
 ## Stack
 
@@ -67,7 +75,7 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 
    O site sobe em `http://localhost:5173` e usa proxy para a API local.
 
-## Rotas das Fases 1 e 2
+## Rotas das Fases 1, 2 e 3
 
 | Método | Rota | Acesso | Finalidade |
 |---|---|---|---|
@@ -80,6 +88,8 @@ Pré-requisitos: Node.js 20 ou superior, npm e Docker com Docker Compose.
 | GET | `/cartoes/:id` | Autenticado | Detalhes do cartão com serviços |
 | POST | `/cartoes/:id/servicos` | Autenticado | Registrar serviço vinculado ao cartão |
 | GET | `/cartoes/:id/servicos` | Autenticado | Listar serviços do cartão |
+| POST | `/cartoes/:id/movimentacoes` | Autenticado | Registrar movimentação com transição validada |
+| GET | `/cartoes/:id/movimentacoes` | Autenticado | Listar movimentações do cartão |
 | POST | `/usuarios` | ADMIN | Criar usuário |
 | GET | `/usuarios` | ADMIN | Listar usuários |
 | GET | `/usuarios/:id` | ADMIN | Detalhar usuário |
@@ -97,7 +107,7 @@ cd ../frontend
 npm run build
 ```
 
-Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, e a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço. Eles usam um banco fake em memória para não depender do PostgreSQL.
+Os testes automatizados cobrem a Fase 1, com login, senha incorreta, usuário inativo, rota sem token, token inválido, criação por ADMIN, bloqueio de USUARIO, e-mail duplicado, listagem, edição, ativação, desativação e unidades, a Fase 2, com proteção das rotas de cartões, cadastro com status e localização separados, duplicado no mesmo tipo, mesmo número em tipos diferentes, validação de dados e unidade, busca por número, filtro por tipo, serviço vinculado exibido nos detalhes, bloqueio de segundo serviço ativo, cartão inexistente e validação do serviço, e a Fase 3, com proteção das movimentações, ausência de edição e exclusão, transição inválida bloqueada, envio sem serviço ativo bloqueado, envio com registro completo de usuário, ação, status, origem, destino, serviço e observação, localização mantida na origem até o recebimento, produção, pronto e entrega concluindo o serviço, mudança só de localização e desfazimento completo quando a gravação da movimentação falha dentro da transação. Eles usam um banco fake em memória para não depender do PostgreSQL.
 
 Para validar o banco real, suba o Docker Compose, rode migration e seed e faça login com o administrador definido no seu `.env`.
 
@@ -106,11 +116,13 @@ Para validar o banco real, suba o Docker Compose, rode migration e seed e faça 
 - Localização e status do cartão são campos separados.
 - Tipo e número do cartão são únicos em conjunto, permitindo CJ 100 e CR 100.
 - Serviço pertence a um cartão.
-- Movimentação registra usuário, data e hora, ação, status anterior e novo, origem, destino e observação.
+- Movimentação registra usuário, data e hora, ação, status anterior e novo, origem, destino e observação, e nunca é editada nem apagada.
+- Transições de status são validadas no back-end, com bloqueio das inválidas.
+- Todo cartão enviado está vinculado a um serviço ativo.
+- Status e movimentação são gravados na mesma transação.
 - `NAO_LOCALIZADO` é tipo de ocorrência, nunca status do cartão.
-- Todo serviço registrado pertence a um cartão.
 - As APIs e validações operacionais das próximas regras entram nas fases correspondentes.
 
 ## Fora desta fase
 
-Movimentações, envios em lote, confirmação de recebimento, produção, pronto, entrega, histórico, ocorrências, dashboard, relatórios e cadastro comercial de clientes. A Fase 3 só começa após aprovação.
+Envios em lote, tela dedicada de confirmação de recebimento, fluxo dedicado de produção, pronto e entrega, histórico completo, ocorrências, dashboard, relatórios e cadastro comercial de clientes. A Fase 4 só começa após aprovação.

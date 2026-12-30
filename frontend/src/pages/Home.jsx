@@ -9,16 +9,16 @@ export default function Home() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 2 · Cartões e serviços</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 3 · Movimentações</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Olá, {usuario.nome.split(' ')[0]}</h1>
-        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">Sua sessão está ativa. Cadastre cartões CJ e CR, busque pelo número e registre o serviço vinculado a cada um.</p>
+        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">Sua sessão está ativa. Cadastre cartões CJ e CR, registre o serviço vinculado e movimente cada cartão entre as unidades com registro completo.</p>
       </section>
 
       <Link to="/cartoes" className="flex min-h-20 items-center gap-4 rounded-3xl border border-sky-300/25 bg-sky-400/10 p-5 transition hover:bg-sky-400/15">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-400 text-slate-950"><CreditCard size={23} aria-hidden="true" /></span>
           <span>
             <span className="block font-extrabold">Abrir cartões</span>
-            <span className="mt-1 block text-sm text-slate-400">Buscar, cadastrar e ver serviços dos cartões CJ e CR.</span>
+            <span className="mt-1 block text-sm text-slate-400">Buscar, cadastrar, ver serviços e movimentar os cartões CJ e CR.</span>
           </span>
         </Link>
 

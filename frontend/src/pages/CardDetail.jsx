@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CalendarClock, Gem, MapPin, Plus, UserRound, Watch, Wrench, X } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, CalendarClock, Gem, History, MapPin, Plus, UserRound, Watch, Wrench, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../services/api.js';
 import {
   formatarData,
+  rotulosAcao,
   rotulosStatusCartao,
   rotulosStatusServico,
   rotulosTipo,
+  transicoesPermitidas,
 } from '../utils/cartoes.js';
 
 export default function CardDetail() {
@@ -14,6 +16,10 @@ export default function CardDetail() {
   const [cartao, setCartao] = useState(null);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [formulario, setFormulario] = useState({ descricao: '', observacao: '' });
+  const [unidades, setUnidades] = useState([]);
+  const [mostrarMovimentacao, setMostrarMovimentacao] = useState(false);
+  const [movimento, setMovimento] = useState({ statusNovo: '', destinoId: '', observacao: '' });
+  const [movimentando, setMovimentando] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
@@ -22,8 +28,12 @@ export default function CardDetail() {
   const carregar = useCallback(async () => {
     setCarregando(true);
     try {
-      const dados = await api(`/cartoes/${id}`);
+      const [dados, listaUnidades] = await Promise.all([
+        api(`/cartoes/${id}`),
+        api('/unidades').catch(() => ({ unidades: [] })),
+      ]);
       setCartao(dados.cartao);
+      setUnidades(listaUnidades.unidades || []);
     } catch (error) {
       setErro(error.message);
     } finally {
@@ -57,6 +67,32 @@ export default function CardDetail() {
     }
   }
 
+  async function salvarMovimentacao(event) {
+    event.preventDefault();
+    setMovimentando(true);
+    setErro('');
+    setSucesso('');
+    try {
+      const somenteLocalizacao = movimento.statusNovo === '__LOCALIZACAO__';
+      await api(`/cartoes/${id}/movimentacoes`, {
+        method: 'POST',
+        body: JSON.stringify({
+          statusNovo: somenteLocalizacao ? cartao.statusAtual : movimento.statusNovo,
+          destinoId: movimento.destinoId || null,
+          observacao: movimento.observacao.trim() || null,
+        }),
+      });
+      setMovimento({ statusNovo: '', destinoId: '', observacao: '' });
+      setMostrarMovimentacao(false);
+      setSucesso('Movimentação registrada. O registro não pode ser editado nem apagado.');
+      await carregar();
+    } catch (error) {
+      setErro(error.message);
+    } finally {
+      setMovimentando(false);
+    }
+  }
+
   if (carregando) {
     return (
       <div className="grid min-h-56 place-items-center rounded-3xl border border-white/10 bg-white/[.045]">
@@ -81,6 +117,11 @@ export default function CardDetail() {
   const Icone = cartao.tipo === 'CJ' ? Gem : Watch;
   const encerrado = cartao.statusAtual === 'ENTREGUE' || cartao.statusAtual === 'CANCELADO';
   const podeRegistrarServico = !encerrado && !cartao.servicoAtivo;
+  const proximosStatus = transicoesPermitidas[cartao.statusAtual] || [];
+  const podeMudarLocalizacao = !encerrado && cartao.statusAtual !== 'EM_TRANSITO';
+  const precisaDestino = movimento.statusNovo === 'EM_TRANSITO' || movimento.statusNovo === '__LOCALIZACAO__';
+  const destinoOpcional = movimento.statusNovo === 'RECEBIDO';
+  const movimentacoes = cartao.movimentacoes || [];
 
   return (
     <div className="space-y-6">
@@ -224,6 +265,128 @@ export default function CardDetail() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight">Movimentações</h2>
+            <p className="mt-1 text-sm text-slate-400">
+              {movimentacoes.length === 1 ? '1 movimentação registrada.' : `${movimentacoes.length} movimentações registradas.`}
+              {' '}Registro permanente, sem edição nem exclusão.
+            </p>
+          </div>
+          {(proximosStatus.length > 0 || podeMudarLocalizacao) && (
+            <button
+              type="button"
+              onClick={() => { setMostrarMovimentacao(true); setErro(''); setSucesso(''); }}
+              className="flex min-h-12 items-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300"
+            >
+              <ArrowRightLeft size={19} aria-hidden="true" /> Movimentar cartão
+            </button>
+          )}
+        </div>
+
+        {mostrarMovimentacao && (
+          <form onSubmit={salvarMovimentacao} className="rounded-3xl border border-sky-300/20 bg-white/[.055] p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h3 className="text-lg font-bold">Nova movimentação</h3>
+              <button type="button" disabled={movimentando} onClick={() => setMostrarMovimentacao(false)} className="grid size-10 place-items-center rounded-xl border border-white/10" aria-label="Fechar formulário">
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold">O que vai acontecer com o cartão?</span>
+              <select
+                className="campo"
+                required
+                value={movimento.statusNovo}
+                disabled={movimentando}
+                onChange={(event) => setMovimento({ ...movimento, statusNovo: event.target.value, destinoId: '' })}
+              >
+                <option value="">Selecione</option>
+                {proximosStatus.map((status) => (
+                  <option key={status} value={status}>
+                    {rotulosStatusCartao[status] || status}
+                  </option>
+                ))}
+                {podeMudarLocalizacao && (
+                  <option value="__LOCALIZACAO__">Só mudar de unidade, sem trocar o status</option>
+                )}
+              </select>
+            </label>
+            {(precisaDestino || destinoOpcional) && (
+              <label className="mt-4 block">
+                <span className="mb-2 block text-sm font-semibold">
+                  {destinoOpcional ? 'Unidade que recebeu (opcional, usa o destino do envio)' : 'Unidade de destino'}
+                </span>
+                <select
+                  className="campo"
+                  required={precisaDestino}
+                  value={movimento.destinoId}
+                  disabled={movimentando}
+                  onChange={(event) => setMovimento({ ...movimento, destinoId: event.target.value })}
+                >
+                  <option value="">{destinoOpcional ? 'Destino do envio' : 'Selecione a unidade'}</option>
+                  {unidades
+                    .filter((unidade) => !precisaDestino || unidade.id !== cartao.localizacaoAtual?.id)
+                    .map((unidade) => (
+                      <option key={unidade.id} value={unidade.id}>{unidade.nome}</option>
+                    ))}
+                </select>
+              </label>
+            )}
+            <label className="mt-4 block">
+              <span className="mb-2 block text-sm font-semibold">Observação (opcional)</span>
+              <textarea
+                className="campo min-h-24 resize-y"
+                maxLength={2000}
+                placeholder="Ex.: Saiu no malote da tarde, lacre conferido."
+                value={movimento.observacao}
+                disabled={movimentando}
+                onChange={(event) => setMovimento({ ...movimento, observacao: event.target.value })}
+              />
+            </label>
+            <button type="submit" disabled={movimentando} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300 sm:w-auto">
+              {movimentando && <span className="spinner" aria-hidden="true" />}
+              {movimentando ? 'Registrando...' : 'Registrar movimentação'}
+            </button>
+          </form>
+        )}
+
+        {movimentacoes.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-white/15 bg-white/[.03] p-6 text-center">
+            <History className="mx-auto text-slate-500" size={26} aria-hidden="true" />
+            <p className="mt-3 font-bold">Nenhuma movimentação ainda</p>
+            <p className="mt-1 text-sm text-slate-400">Prepare o envio, envie, receba e avance as etapas por aqui. Cada passo fica registrado com usuário, data, origem e destino.</p>
+          </div>
+        ) : (
+          <ol className="space-y-3">
+            {movimentacoes.map((movimentacao) => (
+              <li key={movimentacao.id} className="rounded-3xl border border-white/10 bg-white/[.045] p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h3 className="font-bold">{rotulosAcao[movimentacao.acao] || movimentacao.acao}</h3>
+                  <span className="text-xs text-slate-500">{formatarData(movimentacao.criadoEm)}</span>
+                </div>
+                <p className="mt-2 text-sm text-slate-300">
+                  {rotulosStatusCartao[movimentacao.statusAnterior] || movimentacao.statusAnterior || 'Início'}
+                  {' → '}
+                  {rotulosStatusCartao[movimentacao.statusNovo] || movimentacao.statusNovo}
+                  {(movimentacao.origem || movimentacao.destino) && (
+                    <> · {movimentacao.origem?.nome || 'Sem origem'} → {movimentacao.destino?.nome || 'Sem destino'}</>
+                  )}
+                </p>
+                {movimentacao.observacao && (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-400">{movimentacao.observacao}</p>
+                )}
+                <p className="mt-3 text-xs text-slate-500">
+                  Por {movimentacao.usuario?.nome || 'usuário não informado'}
+                  {movimentacao.servico ? ` · Serviço: ${movimentacao.servico.descricao}` : ''}
+                </p>
+              </li>
+            ))}
+          </ol>
         )}
       </section>
     </div>
