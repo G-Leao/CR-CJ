@@ -41,7 +41,6 @@ export async function listarRecebimentosPendentes(
       },
     },
     orderBy: { atualizadoEm: 'asc' },
-    take: 200,
   });
 
   const pendentes = [];
