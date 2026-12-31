@@ -103,23 +103,23 @@ export default function Users() {
     <div className="space-y-6">
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Administração</p>
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-[#a97c2f]">Administração</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Usuários</h1>
-          <p className="mt-2 text-slate-400">Somente administradores criam e gerenciam acessos.</p>
+          <p className="mt-2 text-neutral-500">Somente administradores criam e gerenciam acessos.</p>
         </div>
-        <button type="button" onClick={novo} className="flex min-h-12 items-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300">
+        <button type="button" onClick={novo} className="flex min-h-12 items-center gap-2 rounded-md bg-neutral-900 px-5 font-bold text-white hover:bg-neutral-700">
           <Plus size={19} aria-hidden="true" /> Novo usuário
         </button>
       </section>
 
-      {erro && <p role="alert" className="rounded-2xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">{erro}</p>}
-      {sucesso && <p role="status" className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">{sucesso}</p>}
+      {erro && <p role="alert" className="rounded-md border border-red-700/25 bg-red-700/5 px-4 py-3 text-sm text-red-700">{erro}</p>}
+      {sucesso && <p role="status" className="rounded-md border border-emerald-800/25 bg-emerald-800/10 px-4 py-3 text-sm text-emerald-800">{sucesso}</p>}
 
       {mostrarFormulario && (
-        <form onSubmit={salvar} className="rounded-3xl border border-sky-300/20 bg-white/[.055] p-5 sm:p-6">
+        <form onSubmit={salvar} className="rounded-lg border border-[#a97c2f]/30 bg-white p-5 sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">{editandoId ? 'Editar usuário' : 'Novo usuário'}</h2>
-            <button type="button" disabled={salvando} onClick={() => setMostrarFormulario(false)} className="grid size-10 place-items-center rounded-xl border border-white/10" aria-label="Fechar formulário"><X size={18} aria-hidden="true" /></button>
+            <button type="button" disabled={salvando} onClick={() => setMostrarFormulario(false)} className="grid size-10 place-items-center rounded-xl border border-neutral-200" aria-label="Fechar formulário"><X size={18} aria-hidden="true" /></button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block"><span className="mb-2 block text-sm font-semibold">Nome</span>
@@ -144,20 +144,20 @@ export default function Users() {
               </select>
             </label>
           </div>
-          <button type="submit" disabled={salvando} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300 sm:w-auto">
+          <button type="submit" disabled={salvando} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-neutral-900 px-5 font-bold text-white hover:bg-neutral-700 sm:w-auto">
             {salvando && <span className="spinner" aria-hidden="true" />}
             {salvando ? 'Salvando...' : editandoId ? 'Salvar alterações' : 'Criar usuário'}
           </button>
         </form>
       )}
 
-      <section className="overflow-hidden rounded-3xl border border-white/10 bg-white/[.045]">
+      <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
         {carregando ? (
           <div className="grid min-h-40 place-items-center"><span className="spinner" aria-label="Carregando usuários" /></div>
         ) : usuarios.length === 0 ? (
-          <p className="p-6 text-slate-400">Nenhum usuário encontrado.</p>
+          <p className="p-6 text-neutral-500">Nenhum usuário encontrado.</p>
         ) : (
-          <ul className="divide-y divide-white/10">
+          <ul className="divide-y divide-neutral-200">
             {usuarios.map((usuario) => {
               const alterando = alterandoId === usuario.id;
               return (
@@ -165,17 +165,17 @@ export default function Users() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-bold">{usuario.nome}</h2>
-                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${usuario.ativo ? 'bg-emerald-400/10 text-emerald-200' : 'bg-red-400/10 text-red-200'}`}>{usuario.ativo ? 'Ativo' : 'Inativo'}</span>
-                      <span className="rounded-full bg-sky-400/10 px-2.5 py-1 text-[11px] font-bold text-sky-200">{usuario.perfil === 'ADMIN' ? 'Administrador' : 'Usuário'}</span>
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${usuario.ativo ? 'bg-emerald-800/10 text-emerald-800' : 'bg-red-700/5 text-red-700'}`}>{usuario.ativo ? 'Ativo' : 'Inativo'}</span>
+                      <span className="rounded-full bg-[#0b3d2e]/5 px-2.5 py-1 text-[11px] font-bold text-[#0b3d2e]">{usuario.perfil === 'ADMIN' ? 'Administrador' : 'Usuário'}</span>
                     </div>
-                    <p className="mt-1 truncate text-sm text-slate-400">{usuario.email}</p>
-                    <p className="mt-1 text-xs text-slate-500">{usuario.unidade?.nome || 'Sem unidade principal'}</p>
+                    <p className="mt-1 truncate text-sm text-neutral-500">{usuario.email}</p>
+                    <p className="mt-1 text-xs text-neutral-500">{usuario.unidade?.nome || 'Sem unidade principal'}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" disabled={alterando} onClick={() => editar(usuario)} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 px-4 text-sm font-semibold hover:bg-white/5 sm:flex-none">
+                    <button type="button" disabled={alterando} onClick={() => editar(usuario)} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-neutral-200 px-4 text-sm font-semibold hover:bg-neutral-100 sm:flex-none">
                       <Pencil size={16} aria-hidden="true" /> Editar
                     </button>
-                    <button type="button" disabled={alterando || (usuario.id === usuarioAtual.id && usuario.ativo)} onClick={() => alternarStatus(usuario)} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 px-4 text-sm font-semibold hover:bg-white/5 sm:flex-none">
+                    <button type="button" disabled={alterando || (usuario.id === usuarioAtual.id && usuario.ativo)} onClick={() => alternarStatus(usuario)} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-neutral-200 px-4 text-sm font-semibold hover:bg-neutral-100 sm:flex-none">
                       {alterando ? <span className="spinner" aria-hidden="true" /> : <Power size={16} aria-hidden="true" />}
                       {usuario.ativo ? 'Desativar' : 'Ativar'}
                     </button>

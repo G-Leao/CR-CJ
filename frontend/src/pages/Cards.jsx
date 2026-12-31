@@ -88,27 +88,27 @@ export default function Cards() {
     <div className="space-y-6">
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 2 · Cartões e serviços</p>
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-[#a97c2f]">Fase 2 · Cartões e serviços</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Cartões</h1>
-          <p className="mt-2 text-slate-400">Cadastre, busque pelo número e abra os detalhes de cada cartão.</p>
+          <p className="mt-2 text-neutral-500">Cadastre, busque pelo número e abra os detalhes de cada cartão.</p>
         </div>
         <button
           type="button"
           onClick={() => { setMostrarFormulario(true); setErro(''); setSucesso(''); }}
-          className="flex min-h-12 items-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300"
+          className="flex min-h-12 items-center gap-2 rounded-md bg-neutral-900 px-5 font-bold text-white hover:bg-neutral-700"
         >
           <Plus size={19} aria-hidden="true" /> Novo cartão
         </button>
       </section>
 
-      {erro && <p role="alert" className="rounded-2xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">{erro}</p>}
-      {sucesso && <p role="status" className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">{sucesso}</p>}
+      {erro && <p role="alert" className="rounded-md border border-red-700/25 bg-red-700/5 px-4 py-3 text-sm text-red-700">{erro}</p>}
+      {sucesso && <p role="status" className="rounded-md border border-emerald-800/25 bg-emerald-800/10 px-4 py-3 text-sm text-emerald-800">{sucesso}</p>}
 
       {mostrarFormulario && (
-        <form onSubmit={salvar} className="rounded-3xl border border-sky-300/20 bg-white/[.055] p-5 sm:p-6">
+        <form onSubmit={salvar} className="rounded-lg border border-[#a97c2f]/30 bg-white p-5 sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">Novo cartão</h2>
-            <button type="button" disabled={salvando} onClick={() => setMostrarFormulario(false)} className="grid size-10 place-items-center rounded-xl border border-white/10" aria-label="Fechar formulário">
+            <button type="button" disabled={salvando} onClick={() => setMostrarFormulario(false)} className="grid size-10 place-items-center rounded-xl border border-neutral-200" aria-label="Fechar formulário">
               <X size={18} aria-hidden="true" />
             </button>
           </div>
@@ -125,10 +125,10 @@ export default function Cards() {
                     type="button"
                     aria-pressed={selecionado}
                     onClick={() => setFormulario({ ...formulario, tipo: opcao })}
-                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-3 font-bold transition ${
+                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-md border px-3 font-bold transition ${
                       selecionado
-                        ? 'border-sky-300 bg-sky-400/15 text-sky-100'
-                        : 'border-white/10 bg-slate-950/35 text-slate-300 hover:bg-white/5'
+                        ? 'border-[#a97c2f] bg-[#0b3d2e]/5 text-[#0b3d2e]'
+                        : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
                     }`}
                   >
                     <Icone size={21} aria-hidden="true" />
@@ -169,7 +169,7 @@ export default function Cards() {
             </label>
           </div>
 
-          <button type="submit" disabled={salvando} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300 sm:w-auto">
+          <button type="submit" disabled={salvando} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-neutral-900 px-5 font-bold text-white hover:bg-neutral-700 sm:w-auto">
             {salvando && <span className="spinner" aria-hidden="true" />}
             {salvando ? 'Cadastrando...' : 'Cadastrar cartão'}
           </button>
@@ -179,7 +179,7 @@ export default function Cards() {
       <section className="space-y-3">
         <label className="relative block">
           <span className="sr-only">Buscar pelo número do cartão</span>
-          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={19} aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500" size={19} aria-hidden="true" />
           <input
             className="campo pl-11"
             type="search"
@@ -197,10 +197,10 @@ export default function Cards() {
               type="button"
               aria-pressed={tipo === filtro.valor}
               onClick={() => setTipo(filtro.valor)}
-              className={`min-h-11 rounded-2xl border px-3 text-sm font-bold transition ${
+              className={`min-h-11 rounded-md border px-3 text-sm font-bold transition ${
                 tipo === filtro.valor
-                  ? 'border-sky-300 bg-sky-400/15 text-sky-100'
-                  : 'border-white/10 bg-white/[.04] text-slate-300 hover:bg-white/5'
+                  ? 'border-[#a97c2f] bg-[#0b3d2e]/5 text-[#0b3d2e]'
+                  : 'border-neutral-200 bg-white/[.04] text-neutral-600 hover:bg-neutral-100'
               }`}
             >
               {filtro.rotulo}
@@ -211,13 +211,13 @@ export default function Cards() {
 
       <section aria-live="polite">
         {carregando ? (
-          <div className="grid min-h-40 place-items-center rounded-3xl border border-white/10 bg-white/[.045]">
+          <div className="grid min-h-40 place-items-center rounded-lg border border-neutral-200 bg-white">
             <span className="spinner" aria-label="Carregando cartões" />
           </div>
         ) : cartoes.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/15 bg-white/[.03] p-6 text-center">
+          <div className="rounded-lg border border-dashed border-neutral-300 bg-white/[.03] p-6 text-center">
             <p className="font-bold">Nenhum cartão encontrado</p>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-neutral-500">
               {busca || tipo ? 'Confira a busca e o filtro de tipo.' : 'Cadastre o primeiro cartão pelo botão Novo cartão.'}
             </p>
           </div>
@@ -229,31 +229,31 @@ export default function Cards() {
                 <li key={cartao.id}>
                   <Link
                     to={`/cartoes/${cartao.id}`}
-                    className="flex min-h-32 gap-4 rounded-3xl border border-white/10 bg-white/[.045] p-5 transition hover:border-sky-300/30 hover:bg-white/[.065]"
+                    className="flex min-h-32 gap-4 rounded-lg border border-neutral-200 bg-white p-5 transition hover:border-[#a97c2f]/40 hover:bg-white/[.065]"
                   >
-                    <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-400/12 text-sky-200">
+                    <div className="grid size-12 shrink-0 place-items-center rounded-md bg-[#0b3d2e]/5 text-[#0b3d2e]">
                       <Icone size={23} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-lg font-extrabold tracking-tight">{cartao.tipo} {cartao.numero}</h2>
-                        <span className="rounded-full bg-sky-400/10 px-2.5 py-1 text-[11px] font-bold text-sky-200">
+                        <span className="rounded-full bg-[#0b3d2e]/5 px-2.5 py-1 text-[11px] font-bold text-[#0b3d2e]">
                           {rotulosStatusCartao[cartao.statusAtual] || cartao.statusAtual}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-slate-400">{rotulosTipo[cartao.tipo]}</p>
-                      <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-300">
+                      <p className="mt-1 text-sm text-neutral-500">{rotulosTipo[cartao.tipo]}</p>
+                      <p className="mt-3 flex items-center gap-1.5 text-sm text-neutral-600">
                         <MapPin size={15} aria-hidden="true" />
                         {cartao.localizacaoAtual?.nome || 'Sem localização definida'}
                       </p>
-                      <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-400">
+                      <p className="mt-1 flex items-start gap-1.5 text-sm text-neutral-500">
                         <Wrench className="mt-0.5 shrink-0" size={15} aria-hidden="true" />
                         <span className="line-clamp-2">
                           {cartao.servicoAtivo ? cartao.servicoAtivo.descricao : 'Sem serviço ativo'}
                         </span>
                       </p>
                     </div>
-                    <ChevronRight className="mt-1 shrink-0 text-slate-500" size={20} aria-hidden="true" />
+                    <ChevronRight className="mt-1 shrink-0 text-neutral-500" size={20} aria-hidden="true" />
                   </Link>
                 </li>
               );
