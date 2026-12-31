@@ -1,0 +1,36 @@
+# Blueprint do back-end no plano gratuito do Render.
+# O banco fica fora daqui, no Neon, porque o PostgreSQL gratuito do
+# Render expira em 30 dias. Passo a passo completo em docs/DEPLOY.md.
+# Depois de criar o servico, confira as variaveis no painel e desligue
+# a sincronizacao automatica do Blueprint para uma sincronizacao nao
+# apagar variavel que so existe no painel.
+services:
+  - type: web
+    name: crcj-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_NOME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: ADMIN_UNIDADE_CODIGO
+        sync: false

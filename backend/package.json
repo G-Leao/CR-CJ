@@ -1,18 +1,4 @@
 {
-  "name": "sistema-cartoes-backend",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && tsc -p tsconfig.build.json",
-    "start": "node dist/server.js",
-    "test": "vitest run",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
-    "prisma:seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@prisma/client": "^6.19.0",
     "bcryptjs": "^3.0.2",
@@ -34,7 +20,24 @@
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },
+  "name": "sistema-cartoes-backend",
   "prisma": {
     "seed": "tsx prisma/seed.ts"
-  }
+  },
+  "private": true,
+  "scripts": {
+    "backup": "bash scripts/backup.sh",
+    "backup:restaurar": "bash scripts/restaurar-backup.sh",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/server.ts",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "start": "node dist/server.js",
+    "start:prod": "prisma migrate deploy && node dist/server.js",
+    "test": "vitest run"
+  },
+  "type": "module",
+  "version": "0.1.0"
 }
