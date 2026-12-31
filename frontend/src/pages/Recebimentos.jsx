@@ -61,16 +61,16 @@ export default function Recebimentos() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 5 · Recebimentos</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-[#a97c2f]">Fase 5 · Recebimentos</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Confirmar recebimento</h1>
-        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">
+        <p className="mt-2 max-w-2xl leading-relaxed text-neutral-500">
           Cartões em trânsito aguardando confirmação na unidade de destino. Ao confirmar, a
           localização passa a ser o destino e o registro fica no histórico do cartão.
         </p>
       </section>
 
-      {erro && <p role="alert" className="rounded-2xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">{erro}</p>}
-      {sucesso && <p role="status" className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">{sucesso}</p>}
+      {erro && <p role="alert" className="rounded-md border border-red-700/25 bg-red-700/5 px-4 py-3 text-sm text-red-700">{erro}</p>}
+      {sucesso && <p role="status" className="rounded-md border border-emerald-800/25 bg-emerald-800/10 px-4 py-3 text-sm text-emerald-800">{sucesso}</p>}
 
       <label className="block max-w-sm">
         <span className="mb-2 block text-sm font-semibold">Filtrar por destino esperado</span>
@@ -88,9 +88,9 @@ export default function Recebimentos() {
       </label>
 
       {carregando ? (
-        <p className="flex items-center gap-3 text-sm text-slate-400"><span className="spinner" aria-hidden="true" /> Carregando pendentes...</p>
+        <p className="flex items-center gap-3 text-sm text-neutral-500"><span className="spinner" aria-hidden="true" /> Carregando pendentes...</p>
       ) : pendentes.length === 0 ? (
-        <section className="rounded-3xl border border-white/10 bg-white/[.045] p-5 text-sm text-slate-400">
+        <section className="rounded-lg border border-neutral-200 bg-white p-5 text-sm text-neutral-500">
           Nenhum cartão em trânsito aguardando recebimento neste filtro.
         </section>
       ) : (
@@ -102,18 +102,18 @@ export default function Recebimentos() {
             return (
               <li
                 key={cartao.id}
-                className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-white/[.045] p-5"
+                className="flex flex-wrap items-center gap-4 rounded-lg border border-neutral-200 bg-white p-5"
               >
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-400/15 text-sky-200">
+                <span className="grid size-12 shrink-0 place-items-center rounded-md bg-[#0b3d2e]/5 text-[#0b3d2e]">
                   <Icone size={23} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-extrabold">{cartao.tipo} {cartao.numero}</span>
-                  <span className="mt-1 block text-sm text-slate-400">
+                  <span className="mt-1 block text-sm text-neutral-500">
                     {rotulosTipo[cartao.tipo]}
                     {cartao.servicoAtivo ? ` · ${cartao.servicoAtivo.descricao}` : ''}
                   </span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                  <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-neutral-500">
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={13} aria-hidden="true" />
                       {envio?.origem?.nome || cartao.localizacaoAtual?.nome || 'Origem'} para {destinoEsperado?.nome || 'destino não informado'}
@@ -126,7 +126,7 @@ export default function Recebimentos() {
                   type="button"
                   disabled={salvando}
                   onClick={() => confirmar(pendente)}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300 sm:w-auto"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-neutral-900 px-5 font-bold text-white hover:bg-neutral-700 sm:w-auto"
                 >
                   {salvando ? <span className="spinner" aria-hidden="true" /> : <PackageCheck size={19} aria-hidden="true" />}
                   {salvando ? 'Confirmando...' : 'Confirmar recebimento'}

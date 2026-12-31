@@ -52,9 +52,9 @@ export default function Operação() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Operação</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-[#a97c2f]">Operação</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Fluxo dos cartões</h1>
-        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">
+        <p className="mt-2 max-w-2xl leading-relaxed text-neutral-500">
           Envie, confirme o recebimento e acompanhe a produção ate a entrega, sempre com
           registro de quem fez, quando fez e para onde o cartão foi.
         </p>
@@ -64,16 +64,16 @@ export default function Operação() {
           <Link
             key={para}
             to={para}
-            className="flex min-h-24 items-center gap-4 rounded-3xl border border-white/10 bg-white/[.045] p-5 transition hover:border-sky-300/30 hover:bg-sky-400/10"
+            className="flex min-h-24 items-center gap-4 rounded-lg border border-neutral-200 bg-white p-5 transition hover:border-[#a97c2f]/40 hover:bg-[#0b3d2e]/5"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky-400/15 text-sky-200">
+            <span className="grid size-12 shrink-0 place-items-center rounded-md bg-[#0b3d2e]/5 text-[#0b3d2e]">
               <Icone size={23} aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-extrabold">{titulo}</span>
-              <span className="mt-1 block text-sm text-slate-400">{descricao}</span>
+              <span className="mt-1 block text-sm text-neutral-500">{descricao}</span>
             </span>
-            <ArrowRight className="shrink-0 text-slate-500" size={20} aria-hidden="true" />
+            <ArrowRight className="shrink-0 text-neutral-500" size={20} aria-hidden="true" />
           </Link>
         ))}
       </section>

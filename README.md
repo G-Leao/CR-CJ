@@ -66,6 +66,7 @@ Localização responde onde o cartão está. Status responde em que etapa ele es
 - Dashboard com totais da operação, cartões por status, por tipo e por unidade, ocorrências abertas, não localizados, movimentações de hoje e dos últimos 7 dias e movimentações recentes.
 - Relatórios do período com envios, recebimentos, entregas, fluxo entre unidades, tempo médio em trânsito e exportação em CSV de movimentações, cartões e ocorrências, com ponto e vírgula para abrir na planilha.
 - Revisão mobile de todas as telas: sem rolagem lateral, navegação inferior com nome sempre visível e área segura do aparelho, campos com fonte de 16px para não dar zoom ao focar, alvos de toque confortáveis, foco visível para teclado e respeito a movimento reduzido.
+- Identidade visual Papel timbrado, seguindo a Joalherias Gravina: fundo branco quente, faixa lateral verde escuro, linhas divisórias, tipografia grande e editorial, botão preto e dourado só no detalhe da marca.
 
 <p align="center">
   <img src="assets/readme-divisor.svg" alt="" width="100%" />

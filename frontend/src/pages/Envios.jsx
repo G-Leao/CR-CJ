@@ -85,30 +85,30 @@ export default function Envios() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 4 · Envios em lote</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-[#a97c2f]">Fase 4 · Envios em lote</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Enviar em lote</h1>
-        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">
+        <p className="mt-2 max-w-2xl leading-relaxed text-neutral-500">
           Marque os cartões aguardando envio que vão juntos para a mesma unidade. Se um
           cartão do lote não puder ser enviado, nenhum é enviado.
         </p>
       </section>
 
-      {erro && <p role="alert" className="rounded-2xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">{erro}</p>}
-      {sucesso && <p role="status" className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">{sucesso}</p>}
+      {erro && <p role="alert" className="rounded-md border border-red-700/25 bg-red-700/5 px-4 py-3 text-sm text-red-700">{erro}</p>}
+      {sucesso && <p role="status" className="rounded-md border border-emerald-800/25 bg-emerald-800/10 px-4 py-3 text-sm text-emerald-800">{sucesso}</p>}
 
       <form onSubmit={enviar} className="space-y-4">
         <fieldset disabled={salvando} className="space-y-4">
-          <section className="rounded-3xl border border-white/10 bg-white/[.045] p-5">
+          <section className="rounded-lg border border-neutral-200 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-bold">Aguardando envio</h2>
-              <span className="rounded-full bg-sky-400/10 px-3 py-1 text-xs font-bold text-sky-200">
+              <span className="rounded-full bg-[#0b3d2e]/5 px-3 py-1 text-xs font-bold text-[#0b3d2e]">
                 {selecionados.length} selecionado{selecionados.length === 1 ? '' : 's'}
               </span>
             </div>
             {carregando ? (
-              <p className="mt-4 flex items-center gap-3 text-sm text-slate-400"><span className="spinner" aria-hidden="true" /> Carregando cartões...</p>
+              <p className="mt-4 flex items-center gap-3 text-sm text-neutral-500"><span className="spinner" aria-hidden="true" /> Carregando cartões...</p>
             ) : cartões.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-400">
+              <p className="mt-4 text-sm text-neutral-500">
                 Nenhum cartão aguardando envio. Prepare o envio no detalhe do cartão para ele
                 aparecer aqui.
               </p>
@@ -123,23 +123,23 @@ export default function Envios() {
                         type="button"
                         onClick={() => alternar(cartão.id)}
                         aria-pressed={marcado}
-                        className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
+                        className={`flex min-h-16 w-full items-center gap-3 rounded-md border p-4 text-left transition ${
                           marcado
-                            ? 'border-sky-300/50 bg-sky-400/15'
-                            : 'border-white/10 bg-slate-950/35 hover:bg-white/5'
+                            ? 'border-[#a97c2f]/50 bg-[#0b3d2e]/5'
+                            : 'border-neutral-200 bg-neutral-50 hover:bg-neutral-100'
                         }`}
                       >
                         {marcado ? (
-                          <CheckSquare className="shrink-0 text-sky-300" size={22} aria-hidden="true" />
+                          <CheckSquare className="shrink-0 text-[#0b3d2e]" size={22} aria-hidden="true" />
                         ) : (
-                          <Square className="shrink-0 text-slate-500" size={22} aria-hidden="true" />
+                          <Square className="shrink-0 text-neutral-500" size={22} aria-hidden="true" />
                         )}
-                        <Icone className="shrink-0 text-sky-300" size={20} aria-hidden="true" />
+                        <Icone className="shrink-0 text-[#0b3d2e]" size={20} aria-hidden="true" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-bold">
                             {cartão.tipo} {cartão.numero}
                           </span>
-                          <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-400">
+                          <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-neutral-500">
                             <MapPin size={13} aria-hidden="true" />
                             {cartão.localizacaoAtual?.nome || 'Sem localização'} · {rotulosTipo[cartão.tipo]}
                             {cartão.servicoAtivo ? ` · ${cartão.servicoAtivo.descricao}` : ' · sem serviço ativo'}
@@ -153,7 +153,7 @@ export default function Envios() {
             )}
           </section>
 
-          <section className="grid gap-4 rounded-3xl border border-white/10 bg-white/[.045] p-5 sm:grid-cols-2">
+          <section className="grid gap-4 rounded-lg border border-neutral-200 bg-white p-5 sm:grid-cols-2">
             <label className="block">
               <span className="mb-2 block text-sm font-semibold">Unidade de destino</span>
               <select
@@ -183,7 +183,7 @@ export default function Envios() {
         <button
           type="submit"
           disabled={salvando || carregando}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-5 font-extrabold text-slate-950 hover:bg-sky-300 sm:w-auto"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-neutral-900 px-5 font-extrabold text-white hover:bg-neutral-700 sm:w-auto"
         >
           {salvando ? <span className="spinner" aria-hidden="true" /> : <Send size={20} aria-hidden="true" />}
           {salvando ? 'Enviando lote...' : `Enviar ${selecionados.length || ''} em lote`}

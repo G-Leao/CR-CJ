@@ -78,33 +78,33 @@ export default function Producao() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-sky-300">Fase 6 · Produção, pronto e entrega</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-[#a97c2f]">Fase 6 · Produção, pronto e entrega</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Produção e entrega</h1>
-        <p className="mt-2 max-w-2xl leading-relaxed text-slate-400">
+        <p className="mt-2 max-w-2xl leading-relaxed text-neutral-500">
           Filas na ordem do fluxo. Iniciar a produção coloca o serviço em andamento e a
           entrega conclui o serviço, sempre com registro no histórico do cartão.
         </p>
       </section>
 
-      {erro && <p role="alert" className="rounded-2xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">{erro}</p>}
-      {sucesso && <p role="status" className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">{sucesso}</p>}
+      {erro && <p role="alert" className="rounded-md border border-red-700/25 bg-red-700/5 px-4 py-3 text-sm text-red-700">{erro}</p>}
+      {sucesso && <p role="status" className="rounded-md border border-emerald-800/25 bg-emerald-800/10 px-4 py-3 text-sm text-emerald-800">{sucesso}</p>}
 
       {carregando ? (
-        <p className="flex items-center gap-3 text-sm text-slate-400"><span className="spinner" aria-hidden="true" /> Carregando filas...</p>
+        <p className="flex items-center gap-3 text-sm text-neutral-500"><span className="spinner" aria-hidden="true" /> Carregando filas...</p>
       ) : (
         filas.map((fila) => (
-          <section key={fila.chave} className="rounded-3xl border border-white/10 bg-white/[.045] p-5">
+          <section key={fila.chave} className="rounded-lg border border-neutral-200 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-bold">{fila.titulo}</h2>
-                <p className="mt-0.5 text-sm text-slate-400">{fila.descricao}</p>
+                <p className="mt-0.5 text-sm text-neutral-500">{fila.descricao}</p>
               </div>
-              <span className="rounded-full bg-sky-400/10 px-3 py-1 text-xs font-bold text-sky-200">
+              <span className="rounded-full bg-[#0b3d2e]/5 px-3 py-1 text-xs font-bold text-[#0b3d2e]">
                 {dadosFilas[fila.chave].length}
               </span>
             </div>
             {dadosFilas[fila.chave].length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">Nenhum cartão nesta fila.</p>
+              <p className="mt-4 text-sm text-neutral-500">Nenhum cartão nesta fila.</p>
             ) : (
               <ul className="mt-4 space-y-3">
                 {dadosFilas[fila.chave].map((cartao) => {
@@ -113,18 +113,18 @@ export default function Producao() {
                   return (
                     <li
                       key={cartao.id}
-                      className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/35 p-4"
+                      className="flex flex-wrap items-center gap-4 rounded-md border border-neutral-200 bg-neutral-50 p-4"
                     >
-                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-400/15 text-sky-200">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-[#0b3d2e]/5 text-[#0b3d2e]">
                         <Icone size={21} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-bold">{cartao.tipo} {cartao.numero}</span>
-                        <span className="mt-0.5 block truncate text-sm text-slate-400">
+                        <span className="mt-0.5 block truncate text-sm text-neutral-500">
                           {rotulosTipo[cartao.tipo]}
                           {cartao.servicoAtivo ? ` · ${cartao.servicoAtivo.descricao}` : ''}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                        <span className="mt-0.5 flex items-center gap-1 text-xs text-neutral-500">
                           <MapPin size={13} aria-hidden="true" />
                           {cartao.localizacaoAtual?.nome || 'Sem localização'}
                         </span>
@@ -133,7 +133,7 @@ export default function Producao() {
                         type="button"
                         disabled={salvando}
                         onClick={() => avancar(cartao, fila)}
-                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-5 font-bold text-slate-950 hover:bg-sky-300 sm:w-auto"
+                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-neutral-900 px-5 font-bold text-white hover:bg-neutral-700 sm:w-auto"
                       >
                         {salvando ? <span className="spinner" aria-hidden="true" /> : <fila.IconeAcao size={19} aria-hidden="true" />}
                         {salvando ? 'Salvando...' : fila.rotuloAcao}
