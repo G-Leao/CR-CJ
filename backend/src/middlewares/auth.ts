@@ -23,7 +23,7 @@ export function autenticar(db: AuthDatabase, jwtSecret: string) {
       const cabecalho = req.headers.authorization;
       if (!cabecalho?.startsWith('Bearer ')) throw naoAutorizado();
       const token = cabecalho.slice('Bearer '.length).trim();
-      const payload = jwt.verify(token, jwtSecret) as { sub?: string; tv?: number };
+      const payload = jwt.verify(token, jwtSecret, { algorithms: ['HS256'] }) as { sub?: string; tv?: number };
       if (!payload.sub) throw naoAutorizado();
 
       const usuario = await db.usuario.findUnique({

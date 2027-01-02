@@ -12,14 +12,14 @@ const perfilSchema = z.enum(['ADMIN', 'USUARIO']);
 const criarSchema = z.object({
   nome: z.string().trim().min(2, 'Informe o nome.').max(120),
   email: z.email('Informe um e-mail valido.').max(180),
-  senha: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres.').max(128),
+  senha: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres.').max(72, 'A senha deve ter no maximo 72 caracteres.'),
   perfil: perfilSchema.default('USUARIO'),
   unidadeId: z.uuid().nullable().optional(),
 });
 const atualizarSchema = z.object({
   nome: z.string().trim().min(2).max(120).optional(),
   email: z.email('Informe um e-mail valido.').max(180).optional(),
-  senha: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres.').max(128).optional(),
+  senha: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres.').max(72, 'A senha deve ter no maximo 72 caracteres.').optional(),
   perfil: perfilSchema.optional(),
   unidadeId: z.uuid().nullable().optional(),
 }).refine((dados) => Object.keys(dados).length > 0, { message: 'Informe ao menos um campo para atualizar.' });

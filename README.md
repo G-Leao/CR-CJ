@@ -208,6 +208,12 @@ Checklist antes de colocar a equipe para usar:
 
 Trocar a senha de um usuario derruba as sessoes antigas dele. O dashboard conta o dia no fuso de America/Sao_Paulo.
 
+## Privacidade e segurança
+
+O tratamento de dados, os controles de acesso, os operadores de
+hospedagem, a retenção e os direitos dos titulares estão descritos em
+[docs/PRIVACIDADE-E-SEGURANCA.md](docs/PRIVACIDADE-E-SEGURANCA.md).
+
 ## Fora do escopo
 
 Cadastro comercial de clientes, que já existe em outro sistema.

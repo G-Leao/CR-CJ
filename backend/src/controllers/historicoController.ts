@@ -25,6 +25,8 @@ const filtrosSchema = z.object({
   ate: z.coerce.date().optional(),
   pagina: z.coerce.number().int().min(1).max(1000).optional(),
   limite: z.coerce.number().int().min(1).max(200).optional(),
+}).refine((dados) => !dados.de || !dados.ate || dados.de <= dados.ate, {
+  message: 'A data inicial nao pode ser maior que a data final.',
 });
 
 export function criarHistoricoController(db: never) {
