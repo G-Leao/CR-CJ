@@ -13,9 +13,17 @@ export function criarLimiteLogin(opcoes: { maxFalhas?: number; janelaMs?: number
     const email = String((req.body as { email?: unknown })?.email || '').trim().toLowerCase();
     const chave = `${req.ip || 'sem-ip'}|${email}`;
     const agora = Date.now();
+    if (falhas.size > 10000) {
+      for (const [outraChave, tempos] of falhas) {
+        const validos = tempos.filter((tempo) => agora - tempo < janelaMs);
+        if (validos.length) falhas.set(outraChave, validos);
+        else falhas.delete(outraChave);
+      }
+    }
     const recentes = (falhas.get(chave) || []).filter((tempo) => agora - tempo < janelaMs);
     if (recentes.length >= maxFalhas) {
       falhas.set(chave, recentes);
+      res.setHeader('Retry-After', String(Math.ceil(janelaMs / 1000)));
       return next(
         new AppError(
           429,

@@ -129,7 +129,7 @@ export default function Users() {
               <input className="campo" required type="email" value={formulario.email} disabled={salvando} onChange={(e) => setFormulario({ ...formulario, email: e.target.value })} />
             </label>
             <label className="block"><span className="mb-2 block text-sm font-semibold">{editandoId ? 'Nova senha (opcional)' : 'Senha inicial'}</span>
-              <input className="campo" required={!editandoId} minLength={8} type="password" autoComplete="new-password" value={formulario.senha} disabled={salvando} onChange={(e) => setFormulario({ ...formulario, senha: e.target.value })} placeholder={editandoId ? 'Deixe vazio para manter' : 'Mínimo de 8 caracteres'} />
+              <input className="campo" required={!editandoId} minLength={8} maxLength={72} type="password" autoComplete="new-password" value={formulario.senha} disabled={salvando} onChange={(e) => setFormulario({ ...formulario, senha: e.target.value })} placeholder={editandoId ? 'Deixe vazio para manter' : 'Mínimo de 8 caracteres'} />
             </label>
             <label className="block"><span className="mb-2 block text-sm font-semibold">Perfil</span>
               <select className="campo" value={formulario.perfil} disabled={salvando} onChange={(e) => setFormulario({ ...formulario, perfil: e.target.value })}>

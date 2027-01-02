@@ -14,6 +14,7 @@ PASTA="${1:-backups}"
 mkdir -p "$PASTA"
 ARQUIVO="$PASTA/crcj-$(date +%Y%m%d-%H%M%S).dump"
 
+umask 077
 pg_dump --format=custom --no-owner --no-privileges --file="$ARQUIVO" "$DATABASE_URL"
 echo "Backup gravado em $ARQUIVO"
 ls -lh "$ARQUIVO"

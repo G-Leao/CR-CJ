@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt, { type SignOptions } from 'jsonwebtoken';
+import { registrarEventoSeguranca } from '../utils/auditoria.js';
 import { AppError } from '../utils/errors.js';
 import { apresentarUsuario, type UsuarioComUnidade } from '../utils/usuario.js';
 
@@ -23,6 +24,7 @@ export async function login(
   const hashFicticio = '$2b$12$6M24pdfRShADTUfMOrxQpe3m2ZsWy2vEn62DfPyvwQkQgmyeyTVse';
   const senhaConfere = await bcrypt.compare(dados.senha, usuario?.senhaHash || hashFicticio);
   if (!usuario || !senhaConfere) {
+    registrarEventoSeguranca('login_falhou', usuario?.id);
     throw new AppError(401, 'CREDENCIAIS_INVALIDAS', 'E-mail ou senha invalidos.');
   }
   if (!usuario.ativo) {
@@ -32,7 +34,8 @@ export async function login(
   const token = jwt.sign(
     { perfil: usuario.perfil, tv: usuario.tokenVersao ?? 0 },
     jwtSecret,
-    { subject: usuario.id, expiresIn: jwtExpiresIn as SignOptions['expiresIn'] },
+    { subject: usuario.id, expiresIn: jwtExpiresIn as SignOptions['expiresIn'], algorithm: 'HS256' },
   );
+  registrarEventoSeguranca('login_sucesso', usuario.id);
   return { token, usuario: apresentarUsuario(usuario) };
 }

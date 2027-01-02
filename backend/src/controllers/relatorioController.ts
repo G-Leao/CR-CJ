@@ -12,6 +12,8 @@ const filtrosSchema = z.object({
   de: z.coerce.date().optional(),
   ate: z.coerce.date().optional(),
   formato: z.enum(['json', 'csv']).default('json'),
+}).refine((dados) => !dados.de || !dados.ate || dados.de <= dados.ate, {
+  message: 'A data inicial nao pode ser maior que a data final.',
 });
 
 function responder(

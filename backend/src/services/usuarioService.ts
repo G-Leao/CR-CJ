@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { registrarEventoSeguranca } from '../utils/auditoria.js';
 import { AppError, naoEncontrado } from '../utils/errors.js';
 import { apresentarUsuario, type UsuarioComUnidade } from '../utils/usuario.js';
 
@@ -57,6 +58,7 @@ export async function criarUsuario(db: Database, dados: {
     },
     include,
   });
+  registrarEventoSeguranca('usuario_criado', usuario.id);
   return apresentarUsuario(usuario);
 }
 
@@ -89,12 +91,18 @@ export async function atualizarUsuario(db: Database, id: string, dados: {
     data: {
       ...(dados.nome !== undefined ? { nome: dados.nome.trim() } : {}),
       ...(email ? { email } : {}),
-      ...(dados.senha ? { senhaHash: await bcrypt.hash(dados.senha, 12), tokenVersao: (atual.tokenVersao ?? 0) + 1 } : {}),
+      // Trocar senha ou perfil revoga as sessoes abertas: token
+      // antigo nao pode continuar valendo com o perfil anterior.
+      ...(dados.senha || (dados.perfil && dados.perfil !== atual.perfil)
+        ? { tokenVersao: (atual.tokenVersao ?? 0) + 1 }
+        : {}),
+      ...(dados.senha ? { senhaHash: await bcrypt.hash(dados.senha, 12) } : {}),
       ...(dados.perfil ? { perfil: dados.perfil } : {}),
       ...(dados.unidadeId !== undefined ? { unidadeId: dados.unidadeId || null } : {}),
     },
     include,
   });
+  registrarEventoSeguranca('usuario_atualizado', usuario.id);
   return apresentarUsuario(usuario);
 }
 
@@ -107,6 +115,13 @@ export async function alterarStatusUsuario(db: Database, id: string, ativo: bool
   if (!ativo && atual.perfil === 'ADMIN' && atual.ativo && (await contarAdminsAtivos(db)) <= 1) {
     throw new AppError(409, 'ULTIMO_ADMIN', 'Este e o ultimo administrador ativo. Promova outro administrador antes de desativar este.');
   }
-  const usuario = await db.usuario.update({ where: { id }, data: { ativo }, include });
+  // Desativar e reativar revogam tokens emitidos antes: sessao de
+  // quem foi desligado nao volta a valer numa reativacao futura.
+  const usuario = await db.usuario.update({
+    where: { id },
+    data: { ativo, tokenVersao: (atual.tokenVersao ?? 0) + 1 },
+    include,
+  });
+  registrarEventoSeguranca(ativo ? 'usuario_ativado' : 'usuario_desativado', usuario.id);
   return apresentarUsuario(usuario);
 }

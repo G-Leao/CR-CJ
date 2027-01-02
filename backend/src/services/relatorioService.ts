@@ -195,7 +195,7 @@ function escaparCsv(valor: unknown) {
   let texto = String(valor ?? '');
   // Celula comecando com =, +, - ou @ vira formula na planilha. O
   // apostrofo inicial mantem o texto como texto.
-  if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
+  if (/^\s*[=+\-@|\t\r]/.test(texto)) texto = `'${texto}`;
   return /[";\n\r]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
 }
 

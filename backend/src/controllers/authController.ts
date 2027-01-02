@@ -4,8 +4,8 @@ import { login } from '../services/authService.js';
 import { apresentarUsuario } from '../utils/usuario.js';
 
 const loginSchema = z.object({
-  email: z.email('Informe um e-mail valido.'),
-  senha: z.string().min(1, 'Informe a senha.'),
+  email: z.email('Informe um e-mail valido.').max(180),
+  senha: z.string().min(1, 'Informe a senha.').max(128),
 });
 
 export function criarAuthController(db: never, jwtSecret: string, jwtExpiresIn: string) {
